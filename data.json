@@ -780,7 +780,7 @@
       "ukBoxes": 5,
       "receivedBoxes": null,
       "boxWeights": [],
-      "expectedKg": 87,
+      "expectedKg": null,
       "actualKg": null,
       "kgMatch": "Pending",
       "payment": "Unpaid",
