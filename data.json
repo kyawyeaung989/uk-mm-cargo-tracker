@@ -10,8 +10,7 @@
       "customer": "Ma Su",
       "photos": 2,
       "boxWeights": [
-        44,
-        0
+        44
       ],
       "expectedKg": 30,
       "actualKg": 30,
@@ -24,12 +23,12 @@
       "paidCurrency": "MMK",
       "remainingNote": "def",
       "updatedBy": "Office",
-      "updatedAt": "2026-12-01T10:04:38.945Z",
+      "updatedAt": "2026-12-01T10:04:41.255Z",
       "updatedLabel": "Updated by Office (1 Dec, 4:34 PM)",
       "paidKg": 500,
       "deliveryMode": "pickup",
       "ukBoxes": 2,
-      "receivedBoxes": 2,
+      "receivedBoxes": 1,
       "partialReleasedBoxes": 0,
       "releasedAt": null,
       "releasedAtLabel": ""
