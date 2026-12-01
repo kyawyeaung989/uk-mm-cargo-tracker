@@ -74,17 +74,17 @@
       "kgMatch": "Match",
       "payment": "Paid",
       "ukApproved": true,
-      "released": false,
+      "released": true,
       "notes": "Brand",
       "receivedBoxes": 28,
       "ukBoxes": 16,
       "updatedBy": "Office",
-      "updatedAt": "2026-12-01T10:26:17.025Z",
+      "updatedAt": "2026-12-01T10:26:25.984Z",
       "updatedLabel": "Updated by Office (1 Dec, 4:56 PM)",
       "deliveryMode": "provincial",
-      "releasedAt": null,
-      "releasedAtLabel": "",
-      "partialReleasedBoxes": 10
+      "releasedAt": "2026-12-01T10:26:25.983Z",
+      "releasedAtLabel": "Released: 1 Dec, 4:56 PM",
+      "partialReleasedBoxes": 0
     },
     {
       "id": "item-1795102170158-1",
