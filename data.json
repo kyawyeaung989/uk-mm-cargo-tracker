@@ -806,7 +806,7 @@
       "ukBoxes": 3,
       "receivedBoxes": null,
       "boxWeights": [],
-      "expectedKg": 52,
+      "expectedKg": 51.15,
       "actualKg": null,
       "kgMatch": "Pending",
       "payment": "Unpaid",
@@ -822,7 +822,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedBy": null,
+      "updatedAt": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796117938763",
