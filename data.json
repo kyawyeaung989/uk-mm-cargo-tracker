@@ -1276,8 +1276,8 @@
       "id": "item-1796119121811",
       "batch": "UK-MM (NOVEMBER BATCH )",
       "customer": "Pancake Linlett",
-      "photos": 1,
-      "ukBoxes": 1,
+      "photos": 4,
+      "ukBoxes": 4,
       "receivedBoxes": null,
       "boxWeights": [],
       "expectedKg": 7.4,
@@ -1296,7 +1296,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedBy": null,
+      "updatedAt": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796119159628",
