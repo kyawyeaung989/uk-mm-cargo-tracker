@@ -981,6 +981,32 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": ""
+    },
+    {
+      "id": "item-1796118328455",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Ko Nay Lin",
+      "photos": 5,
+      "ukBoxes": 5,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 25.6,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
