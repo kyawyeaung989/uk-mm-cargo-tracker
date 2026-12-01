@@ -1192,6 +1192,32 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": ""
+    },
+    {
+      "id": "item-1796118900752",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Thiha Lwin",
+      "photos": 2,
+      "ukBoxes": 2,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 10.35,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
