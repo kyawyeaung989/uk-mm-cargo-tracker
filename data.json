@@ -1329,6 +1329,32 @@
       "updatedBy": null,
       "updatedAt": null,
       "updatedLabel": ""
+    },
+    {
+      "id": "item-1796119259143",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Aunty Riz",
+      "photos": 1,
+      "ukBoxes": 1,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 12.1,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Paid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
