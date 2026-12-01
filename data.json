@@ -1007,6 +1007,32 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": ""
+    },
+    {
+      "id": "item-1796118392790",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Snow",
+      "photos": 2,
+      "ukBoxes": 2,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 13,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
