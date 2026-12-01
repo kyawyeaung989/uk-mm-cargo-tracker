@@ -1615,6 +1615,32 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": ""
+    },
+    {
+      "id": "item-1796119916328",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Su Han Thi",
+      "photos": 7,
+      "ukBoxes": 7,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 91,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
