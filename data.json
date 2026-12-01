@@ -1140,6 +1140,32 @@
       "updatedBy": null,
       "updatedAt": null,
       "updatedLabel": ""
+    },
+    {
+      "id": "item-1796118740514",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Saw Yu Nandar",
+      "photos": 1,
+      "ukBoxes": 1,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 7.1,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
