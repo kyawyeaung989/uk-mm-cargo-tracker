@@ -1302,8 +1302,8 @@
       "id": "item-1796119159628",
       "batch": "UK-MM (NOVEMBER BATCH )",
       "customer": "May Thazin Tun",
-      "photos": 1,
-      "ukBoxes": 1,
+      "photos": 2,
+      "ukBoxes": 2,
       "receivedBoxes": null,
       "boxWeights": [],
       "expectedKg": 3.4,
@@ -1322,7 +1322,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedBy": null,
+      "updatedAt": null,
+      "updatedLabel": ""
     }
   ]
 }
