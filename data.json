@@ -1485,6 +1485,32 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": ""
+    },
+    {
+      "id": "item-1796119639777",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Kaung Hsu hein",
+      "photos": 1,
+      "ukBoxes": 1,
+      "receivedBoxes": null,
+      "boxWeights": [],
+      "expectedKg": 16.75,
+      "actualKg": null,
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "paidKg": null,
+      "exchangeRate": "",
+      "ukApproved": false,
+      "released": false,
+      "partialReleasedBoxes": 0,
+      "releasedAt": null,
+      "releasedAtLabel": "",
+      "deliveryMode": "",
+      "notes": "",
+      "remainingNote": "",
+      "paymentNote": ""
     }
   ]
 }
