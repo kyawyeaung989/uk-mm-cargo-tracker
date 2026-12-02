@@ -783,7 +783,7 @@
       "boxWeights": [],
       "expectedKg": 86.55,
       "actualKg": null,
-      "kgMatch": "Pending",
+      "kgMatch": "Match",
       "payment": "Unpaid",
       "paidCurrency": "MMK",
       "paidAmount": null,
@@ -794,9 +794,9 @@
       "deliveryMode": "provincial",
       "notes": "General cargo",
       "remainingNote": "",
-      "updatedBy": null,
-      "updatedAt": null,
-      "updatedLabel": ""
+      "updatedBy": "Office",
+      "updatedAt": "2026-12-02T03:35:00.320Z",
+      "updatedLabel": "Updated by Office (2 Dec, 10:05 AM)"
     },
     {
       "id": "item-1796117850933",
