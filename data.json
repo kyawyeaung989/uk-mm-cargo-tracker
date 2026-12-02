@@ -1314,7 +1314,7 @@
       "boxWeights": [],
       "expectedKg": 3.4,
       "actualKg": null,
-      "kgMatch": "Pending",
+      "kgMatch": "Partial",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
       "paidAmount": null,
@@ -1329,9 +1329,9 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedBy": null,
-      "updatedAt": null,
-      "updatedLabel": ""
+      "updatedBy": "Office",
+      "updatedAt": "2026-12-02T03:34:39.632Z",
+      "updatedLabel": "Updated by Office (2 Dec, 10:04 AM)"
     },
     {
       "id": "item-1796119259143",
