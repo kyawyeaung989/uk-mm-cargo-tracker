@@ -791,11 +791,11 @@
       "exchangeRate": "",
       "ukApproved": false,
       "released": false,
-      "deliveryMode": "provincial",
+      "deliveryMode": "delivery",
       "notes": "General cargo",
       "remainingNote": "",
       "updatedBy": "Office",
-      "updatedAt": "2026-12-02T03:35:04.600Z",
+      "updatedAt": "2026-12-02T03:35:13.504Z",
       "updatedLabel": "Updated by Office (2 Dec, 10:05 AM)"
     },
     {
