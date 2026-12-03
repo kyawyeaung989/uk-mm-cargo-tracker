@@ -50,6 +50,18 @@
     .mascot-float {
       animation: gentleFloat 3.6s ease-in-out infinite;
     }
+    #roleSelect {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.25;
+      vertical-align: middle;
+      padding-top: 0.22rem;
+      padding-bottom: 0.22rem;
+    }
+    #roleContainer {
+      display: inline-flex;
+      align-items: center;
+    }
     #pdfRenderStage {
       position: fixed;
       left: -10000px;
@@ -84,7 +96,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div id="roleContainer" class="flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-xl">
           <label for="roleSelect" class="text-xs text-indigo-200">Role:</label>
-          <select id="roleSelect" onchange="changeRole()" class="bg-indigo-950 text-white text-xs font-semibold rounded-lg px-2 py-1 border border-indigo-400/40 focus:outline-none">
+          <select id="roleSelect" onchange="changeRole()" class="bg-indigo-950 text-white text-xs font-semibold rounded-lg px-2 py-1 leading-none align-middle border border-indigo-400/40 focus:outline-none">
             <option value="admin">👑 UK Owner / Admin</option>
             <option value="office">⚖️ Office Staff (KG / ပုံးစစ်)</option>
             <option value="page">💳 Payment Admin</option>
@@ -1758,6 +1770,16 @@
       return "";
     }
 
+    function updateExchangeRate(id, val) {
+      if (currentRole !== "admin" && currentRole !== "page") return;
+      const item = findItem(id);
+      if (!item) return;
+      item.exchangeRate = String(val == null ? "" : val).trim();
+      touchItem(item);
+      renderItemsView();
+      saveToGitHub(id);
+    }
+
     function calcBatchCargoTotals(batchItems) {
       let ukBoxesSum = 0;
       let rcvBoxesSum = 0;
@@ -2717,7 +2739,8 @@
                     <option value="GBP" ${!isMmk ? 'selected' : ''}>£</option>
                     <option value="MMK" ${isMmk ? 'selected' : ''}>Ks</option>
                   </select>
-                  <input type="number" step="0.01" value="${amtVal}" placeholder="ငွေပမာဏ" onchange="updatePaidAmount('${item.id}', this.value)" class="h-7 flex-1 min-w-0 border border-slate-200 rounded-lg px-2 text-[11.5px] font-bold text-slate-900 bg-white focus:outline-none focus:border-indigo-500" />
+                  <input type="number" step="0.01" value="${amtVal}" placeholder="ငွေပမာဏ" onchange="updatePaidAmount('${item.id}', this.value)" class="h-7 ${isMmk ? 'w-20' : 'flex-1'} min-w-0 border border-slate-200 rounded-lg px-2 text-[11.5px] font-bold text-slate-900 bg-white focus:outline-none focus:border-indigo-500" />
+                  ${isMmk ? `<input type="text" value="${escapeAttr(getExchangeRate(item))}" placeholder="Rate" title="Exchange Rate (မြန်မာငွေ ဖြတ်ဈေး)" onchange="updateExchangeRate('${item.id}', this.value)" class="h-7 flex-1 min-w-0 border border-amber-300 bg-amber-50/70 rounded-lg px-1.5 text-[11px] font-bold text-amber-950 focus:outline-none focus:border-amber-500" />` : ""}
                 </div>
               </div>
             `;
@@ -2915,11 +2938,12 @@
                  </div>
                </div>
                <div class="flex items-center gap-1.5">
-                 <select onchange="updatePaidCurrency('${item.id}', this.value)" class="h-7 text-xs font-bold rounded-lg px-1.5 border border-slate-300 bg-white">
+                 <select onchange="updatePaidCurrency('${item.id}', this.value)" class="h-7 text-xs font-bold rounded-lg px-1.5 border border-slate-300 bg-white shrink-0">
                    <option value="GBP" ${!isMmk ? 'selected' : ''}>£ GBP</option>
                    <option value="MMK" ${isMmk ? 'selected' : ''}>Ks MMK</option>
                  </select>
                  <input type="number" step="0.01" value="${amtVal}" placeholder="ငွေပမာဏ" onchange="updatePaidAmount('${item.id}', this.value)" class="h-7 flex-1 min-w-0 border border-slate-300 rounded-lg px-2 text-xs font-bold bg-white" />
+                 ${isMmk ? `<input type="text" value="${escapeAttr(getExchangeRate(item))}" placeholder="Rate" title="Exchange Rate (မြန်မာငွေ ဖြတ်ဈေး)" onchange="updateExchangeRate('${item.id}', this.value)" class="h-7 w-24 border border-amber-300 bg-amber-50/70 rounded-lg px-2 text-xs font-bold text-amber-950 bg-white" />` : ""}
                </div>
              </div>`
           : `<div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 text-xs">
