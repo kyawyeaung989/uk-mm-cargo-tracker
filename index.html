@@ -1066,6 +1066,7 @@
     let fileSha = null;
     let currentRole = "admin";
     let isRoleLocked = false;
+    let lockedRoleValue = null;
     let activeBoxItemId = null;
     let activeNoteContext = null;
     let activePartialReleaseId = null;
@@ -1404,19 +1405,45 @@
       };
     }
 
+    function normalizeLockedRoleParam(rawRole) {
+      const val = String(rawRole || "").trim().toLowerCase();
+      if (val === "office" || val === "payment" || val === "page" || val === "payment_admin") {
+        return val === "office" ? "office" : "page";
+      }
+      return null;
+    }
+
+    function enforceLockedRoleState() {
+      if (!isRoleLocked || !lockedRoleValue) return;
+      currentRole = lockedRoleValue;
+      const sel = document.getElementById("roleSelect");
+      if (sel) {
+        if (sel.value !== lockedRoleValue) {
+          sel.value = lockedRoleValue;
+        }
+        sel.disabled = true;
+        sel.setAttribute("disabled", "disabled");
+        sel.setAttribute("aria-disabled", "true");
+      }
+    }
+
     function initFromUrl() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const roleParam = params.get("role");
-        if (roleParam && ["office", "page"].includes(roleParam)) {
-          currentRole = roleParam;
+        const roleParam = params.get("role") || params.get("lockedRole") || params.get("lockRole");
+        const normalized = normalizeLockedRoleParam(roleParam);
+        if (normalized) {
+          currentRole = normalized;
+          lockedRoleValue = normalized;
           isRoleLocked = true;
         } else {
           currentRole = "admin";
+          lockedRoleValue = null;
           isRoleLocked = false;
         }
       } catch (e) {
         currentRole = "admin";
+        lockedRoleValue = null;
         isRoleLocked = false;
       }
       updateViewModeButtonLabel();
@@ -1446,23 +1473,36 @@
 
       document.getElementById("roleGreeting").textContent = ROLE_GREETINGS[currentRole] || ROLE_GREETINGS.admin;
 
-      const isAdmin = currentRole === "admin";
+      const isAdmin = !isRoleLocked && currentRole === "admin";
       const canSeeCargoTotals = isAdmin || currentRole === "office";
+      const roleSelectEl = document.getElementById("roleSelect");
 
-      if (isRoleLocked) {
+      if (isRoleLocked && lockedRoleValue) {
+        currentRole = lockedRoleValue;
+        if (roleSelectEl) {
+          roleSelectEl.value = lockedRoleValue;
+          roleSelectEl.disabled = true;
+          roleSelectEl.setAttribute("disabled", "disabled");
+          roleSelectEl.setAttribute("aria-disabled", "true");
+        }
         roleContainer.classList.add("hidden");
         lockedBadge.classList.remove("hidden");
         lockedBadge.classList.add("flex");
-        lockedBadge.textContent = ROLE_LABELS[currentRole];
+        lockedBadge.textContent = ROLE_LABELS[lockedRoleValue] || "🔒 Role Locked";
         setupBtn.classList.add("hidden");
         adminActionBtns.classList.add("hidden");
         renameBatchBtn.classList.add("hidden");
         deleteBatchBtn.classList.add("hidden");
       } else {
+        if (roleSelectEl) {
+          roleSelectEl.disabled = false;
+          roleSelectEl.removeAttribute("disabled");
+          roleSelectEl.removeAttribute("aria-disabled");
+          roleSelectEl.value = currentRole;
+        }
         roleContainer.classList.remove("hidden");
         lockedBadge.classList.add("hidden");
         lockedBadge.classList.remove("flex");
-        document.getElementById("roleSelect").value = currentRole;
         setupBtn.classList.toggle("hidden", !isAdmin);
         adminActionBtns.classList.toggle("hidden", !isAdmin);
         renameBatchBtn.classList.toggle("hidden", !isAdmin);
@@ -1479,8 +1519,15 @@
     }
 
     function changeRole() {
-      if (isRoleLocked) return;
-      currentRole = document.getElementById("roleSelect").value;
+      if (isRoleLocked && lockedRoleValue) {
+        enforceLockedRoleState();
+        applyRolePermissions();
+        renderItemsView();
+        return;
+      }
+      const nextRole = document.getElementById("roleSelect").value;
+      if (["admin", "office", "page"].indexOf(nextRole) === -1) return;
+      currentRole = nextRole;
       applyRolePermissions();
       renderItemsView();
     }
@@ -1696,6 +1743,9 @@
     }
 
     function renderItemsView() {
+      if (isRoleLocked && lockedRoleValue) {
+        enforceLockedRoleState();
+      }
       updateStatsAndTotals();
       if (isCardModeActive()) {
         document.getElementById("tableViewContainer").classList.add("hidden");
@@ -3785,7 +3835,7 @@
     }
 
     function openBulkImportModal() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       const sel = document.getElementById("bulkBatchSelect");
       sel.innerHTML = appData.batches.map(function (b) {
         return `<option value="${escapeAttr(b)}" ${b === activeBatch ? "selected" : ""}>${escapeHtml(b)}</option>`;
@@ -3860,17 +3910,15 @@
     }
 
     function confirmBulkImport() {
-      if (parsedBulkRows.length === 0) {
-        alert("Customer နာမည် အနည်းဆုံး ၁ ကြောင်း ထည့်ပါ။");
-        return;
-      }
-      const batch = document.getElementById("bulkBatchSelect").value;
-      const payDefault = document.getElementById("bulkPaymentDefault").value;
+      if (parsedBulkRows.length === 0) return;
+      const targetBatch = document.getElementById("bulkBatchSelect").value;
+      const defaultPayment = document.getElementById("bulkPaymentDefault").value;
+      const baseTs = Date.now();
 
       parsedBulkRows.forEach(function (r, idx) {
         appData.items.push({
-          id: "item_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
-          batch: batch,
+          id: `item_${baseTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          batch: targetBatch,
           customer: r.customer,
           ukBoxes: r.ukBoxes,
           photos: r.ukBoxes,
@@ -3879,38 +3927,25 @@
           actualKg: null,
           boxWeights: [],
           kgMatch: "Pending",
-          payment: payDefault,
-          paymentTiming: "split",
-          advancePrepaidPendingArrival: false,
+          payment: defaultPayment,
           paidCurrency: "GBP",
           paidAmount: null,
-          exchangeRate: "",
           paidKg: null,
           ukApproved: false,
-          partialBatchApproved: false,
-          partialApprovedBoxes: 0,
           notes: r.notes,
           remainingNote: "",
-          paymentNote: "",
-          deliveryMode: "",
-          partialReleasedBoxes: 0,
-          released: false,
-          releasedAt: null,
-          releasedAtLabel: "",
-          updatedAt: new Date().toISOString(),
-          updatedBy: null,
-          updatedLabel: ""
+          released: false
         });
       });
 
-      activeBatch = batch;
+      activeBatch = targetBatch;
       closeModal("bulkImportModal");
       renderAll();
       saveToGitHub();
     }
 
     function openAddCustomerModal() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       const sel = document.getElementById("addBatch");
       sel.innerHTML = appData.batches.map(function (b) {
         return `<option value="${escapeAttr(b)}" ${b === activeBatch ? "selected" : ""}>${escapeHtml(b)}</option>`;
@@ -3931,63 +3966,53 @@
 
     function confirmAddCustomer() {
       const name = document.getElementById("addName").value.trim();
-      if (!name) {
-        alert("Customer နာမည် ထည့်ပါ။");
-        return;
-      }
-      const batch = document.getElementById("addBatch").value;
-      const ukBoxCount = Math.max(1, parseInt(document.getElementById("addPhotos").value, 10) || 1);
-      const rawKg = document.getElementById("addKg").value.trim();
-      const ukKgVal = rawKg !== "" && !isNaN(parseFloat(rawKg)) ? parseFloat(rawKg) : null;
-      const currency = document.getElementById("addCurrency").value;
-      const rawAmt = document.getElementById("addAmount").value.trim();
-      const amtVal = rawAmt !== "" && !isNaN(parseFloat(rawAmt)) ? parseFloat(rawAmt) : null;
-      const rateVal = currency === "MMK" ? document.getElementById("addRate").value.trim() : "";
-      const rawPaidKg = document.getElementById("addPaidKg").value.trim();
-      const paidKgVal = rawPaidKg !== "" && !isNaN(parseFloat(rawPaidKg)) ? parseFloat(rawPaidKg) : null;
+      if (!name) return alert("Customer နာမည် ထည့်ပါ။");
 
+      const batch = document.getElementById("addBatch").value;
+      const ukBoxes = Math.max(1, parseInt(document.getElementById("addPhotos").value, 10) || 1);
+      const kgRaw = document.getElementById("addKg").value.trim();
+      const expectedKg = kgRaw !== "" && !isNaN(parseFloat(kgRaw)) ? parseFloat(kgRaw) : null;
+      const payment = document.getElementById("addPayment").value;
+      const paidCurrency = document.getElementById("addCurrency").value === "MMK" ? "MMK" : "GBP";
+      const amtRaw = document.getElementById("addAmount").value.trim();
+      const paidAmount = amtRaw !== "" && !isNaN(parseFloat(amtRaw)) ? parseFloat(amtRaw) : null;
+      const rateRaw = document.getElementById("addRate").value.trim();
+      const paidKgRaw = document.getElementById("addPaidKg").value.trim();
+      const paidKg = paidKgRaw !== "" && !isNaN(parseFloat(paidKgRaw)) ? parseFloat(paidKgRaw) : null;
+      const notes = document.getElementById("addNotes").value.trim();
+      const remainingNote = document.getElementById("addRemaining").value.trim();
+
+      const newId = `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       appData.items.push({
-        id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id: newId,
         batch: batch,
         customer: name,
-        ukBoxes: ukBoxCount,
-        photos: ukBoxCount,
+        ukBoxes: ukBoxes,
+        photos: ukBoxes,
         receivedBoxes: null,
-        expectedKg: ukKgVal,
+        expectedKg: expectedKg,
         actualKg: null,
         boxWeights: [],
         kgMatch: "Pending",
-        payment: document.getElementById("addPayment").value,
-        paymentTiming: "split",
-        advancePrepaidPendingArrival: false,
-        paidCurrency: currency,
-        paidAmount: amtVal,
-        exchangeRate: rateVal,
-        paidKg: paidKgVal,
+        payment: payment,
+        paidCurrency: paidCurrency,
+        paidAmount: paidAmount,
+        exchangeRate: paidCurrency === "MMK" ? rateRaw : "",
+        paidKg: paidKg,
         ukApproved: false,
-        partialBatchApproved: false,
-        partialApprovedBoxes: 0,
-        notes: document.getElementById("addNotes").value.trim(),
-        remainingNote: document.getElementById("addRemaining").value.trim(),
-        paymentNote: "",
-        deliveryMode: "",
-        partialReleasedBoxes: 0,
-        released: false,
-        releasedAt: null,
-        releasedAtLabel: "",
-        updatedAt: new Date().toISOString(),
-        updatedBy: null,
-        updatedLabel: ""
+        notes: notes,
+        remainingNote: remainingNote,
+        released: false
       });
 
       activeBatch = batch;
       closeModal("addCustomerModal");
       renderAll();
-      saveToGitHub();
+      saveToGitHub(newId);
     }
 
     function openNewBatchModal() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       document.getElementById("newBatchName").value = "";
       document.getElementById("newBatchModal").classList.remove("hidden");
     }
@@ -3995,7 +4020,9 @@
     function confirmNewBatch() {
       const name = document.getElementById("newBatchName").value.trim();
       if (!name) return;
-      if (appData.batches.indexOf(name) === -1) appData.batches.push(name);
+      if (appData.batches.indexOf(name) === -1) {
+        appData.batches.push(name);
+      }
       activeBatch = name;
       closeModal("newBatchModal");
       renderAll();
@@ -4003,45 +4030,32 @@
     }
 
     function openRenameBatchModal() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       document.getElementById("renameOldBatchLabel").textContent = `လက်ရှိ Batch: ${activeBatch}`;
       document.getElementById("renameBatchInput").value = activeBatch;
       document.getElementById("renameBatchModal").classList.remove("hidden");
     }
 
     function confirmRenameBatch() {
-      if (currentRole !== "admin") return;
       const newName = document.getElementById("renameBatchInput").value.trim();
-      if (!newName) return;
-      if (newName === activeBatch) {
+      if (!newName || newName === activeBatch) {
         closeModal("renameBatchModal");
         return;
       }
       if (appData.batches.indexOf(newName) !== -1) {
-        alert("ဤ Batch နာမည် ရှိပြီးသား ဖြစ်နေပါသည်။ အခြားနာမည် ရွေးပါ။");
-        return;
+        return alert("ထို Batch နာမည် ရှိနှင့်ပြီးသား ဖြစ်ပါသည်။");
       }
 
       const oldName = activeBatch;
-      const batchIdx = appData.batches.indexOf(oldName);
-      if (batchIdx !== -1) {
-        appData.batches[batchIdx] = newName;
-      } else {
-        appData.batches.push(newName);
-      }
-
+      appData.batches = appData.batches.map(function (b) { return b === oldName ? newName : b; });
       appData.items.forEach(function (item) {
-        if (item.batch === oldName) {
-          item.batch = newName;
-        }
+        if (item.batch === oldName) item.batch = newName;
       });
-
-      (appData.unidentified || []).forEach(function (u) {
-        if (u.batch === oldName) {
-          u.batch = newName;
-        }
-      });
-
+      if (Array.isArray(appData.unidentified)) {
+        appData.unidentified.forEach(function (u) {
+          if (u.batch === oldName) u.batch = newName;
+        });
+      }
       activeBatch = newName;
       closeModal("renameBatchModal");
       renderAll();
@@ -4049,23 +4063,25 @@
     }
 
     function deleteCurrentBatch() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       if (appData.batches.length <= 1) {
-        alert("အနည်းဆုံး Batch ၁ ခု ကျန်ရှိရပါမည်။");
-        return;
+        return alert("အနည်းဆုံး Batch ၁ ခု ကျန်ရှိရပါမည်။");
       }
-      if (!confirm(`"${activeBatch}" နှင့် ၎င်းထဲရှိ Customer စာရင်းအားလုံးကို ဖျက်မည်မှာ သေချာပါသလား?`)) return;
+      if (!confirm(`"${activeBatch}" နှင့် ၎င်းထဲရှိ Customer စာရင်းများအားလုံးကို ဖျက်မည်မှာ သေချာပါသလား?`)) return;
 
-      appData.items = appData.items.filter(function (i) { return i.batch !== activeBatch; });
-      appData.unidentified = (appData.unidentified || []).filter(function (u) { return u.batch !== activeBatch; });
-      appData.batches = appData.batches.filter(function (b) { return b !== activeBatch; });
+      const batchToDelete = activeBatch;
+      appData.batches = appData.batches.filter(function (b) { return b !== batchToDelete; });
+      appData.items = appData.items.filter(function (i) { return i.batch !== batchToDelete; });
+      if (Array.isArray(appData.unidentified)) {
+        appData.unidentified = appData.unidentified.filter(function (u) { return u.batch !== batchToDelete; });
+      }
       activeBatch = appData.batches[appData.batches.length - 1];
       renderAll();
       saveToGitHub();
     }
 
     function openSetupModal() {
-      if (currentRole !== "admin") return;
+      if (isRoleLocked || currentRole !== "admin") return;
       const cfg = getConfig();
       document.getElementById("cfgUser").value = cfg.user;
       document.getElementById("cfgRepo").value = cfg.repo;
@@ -4075,237 +4091,536 @@
     }
 
     function saveSetup() {
-      const u = document.getElementById("cfgUser").value.trim() || "kyawyeaung989";
-      const r = document.getElementById("cfgRepo").value.trim() || "uk-mm-cargo-tracker";
-      const t = document.getElementById("cfgToken").value.trim();
+      const user = document.getElementById("cfgUser").value.trim();
+      const repo = document.getElementById("cfgRepo").value.trim();
+      const token = document.getElementById("cfgToken").value.trim();
+      if (!user || !repo) return alert("Username နှင့် Repo Name ထည့်ပါ။");
 
       const params = new URLSearchParams(window.location.search);
-      params.set("u", u);
-      params.set("r", r);
-      if (t) {
-        params.set("t", btoa(t));
+      params.set("u", user);
+      params.set("r", repo);
+      if (token) {
+        params.set("t", btoa(token));
       } else {
         params.delete("t");
       }
-      if (isRoleLocked && ["office", "page"].indexOf(currentRole) !== -1) {
-        params.set("role", currentRole);
+      if (isRoleLocked && lockedRoleValue) {
+        params.set("role", lockedRoleValue);
       } else {
         params.delete("role");
+        params.delete("lockedRole");
+        params.delete("lockRole");
       }
-      window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
 
+      const nextUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      window.history.replaceState({}, "", nextUrl);
       closeModal("setupModal");
       loadFromGitHub(true, false);
     }
 
-    function copyShareLink(role) {
-      const u = document.getElementById("cfgUser").value.trim() || "kyawyeaung989";
-      const r = document.getElementById("cfgRepo").value.trim() || "uk-mm-cargo-tracker";
-      const t = document.getElementById("cfgToken").value.trim();
-      if (!t) {
-        alert("အရင်ဆုံး GitHub Token ထည့်ပါ။");
-        return;
-      }
-      const baseUrl = window.location.origin + window.location.pathname;
-      const roleQuery = (role === "office" || role === "page") ? `&role=${role}` : "";
-      const link = `${baseUrl}?u=${encodeURIComponent(u)}&r=${encodeURIComponent(r)}&t=${encodeURIComponent(btoa(t))}${roleQuery}`;
+    function buildShareUrl(roleMode) {
+      const user = document.getElementById("cfgUser").value.trim() || getConfig().user;
+      const repo = document.getElementById("cfgRepo").value.trim() || getConfig().repo;
+      const token = document.getElementById("cfgToken").value.trim() || getConfig().token;
 
-      navigator.clipboard.writeText(link).then(function () {
-        const fb = document.getElementById("copyFeedback");
-        const label = role === "admin" ? "👑 UK Owner / Full Admin Link" : (role === "office" ? "⚖️ Office Staff Locked Link" : "💳 Payment Admin Locked Link");
-        fb.textContent = `✅ ${label} ကို Copy ယူပြီးပါပြီ!`;
-        fb.classList.remove("hidden");
-      });
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const params = new URLSearchParams();
+      params.set("u", user);
+      params.set("r", repo);
+      if (token) params.set("t", btoa(token));
+      if (roleMode === "office" || roleMode === "page") {
+        params.set("role", roleMode);
+      }
+      return `${base}?${params.toString()}`;
+    }
+
+    function copyShareLink(roleMode) {
+      const url = buildShareUrl(roleMode);
+      const fb = document.getElementById("copyFeedback");
+      const label = roleMode === "admin"
+        ? "👑 UK Owner / Full Admin Link"
+        : (roleMode === "office" ? "⚖️ Office Staff Locked Link" : "💳 Payment Admin Locked Link");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          fb.textContent = `✅ ${label} ကို Copy ကူးပြီးပါပြီ!`;
+          fb.classList.remove("hidden");
+        }).catch(function () {
+          prompt(`${label} ကို Copy ယူပါ:`, url);
+        });
+      } else {
+        prompt(`${label} ကို Copy ယူပါ:`, url);
+      }
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add("hidden");
+      if (id === "noteModal") {
+        activeNoteContext = null;
+      }
+      if (id === "partialReleaseModal") {
+        activePartialReleaseId = null;
+      }
+      if (id === "ukApproveModal") {
+        activeUkApproveItemId = null;
+      }
+      if (id === "paymentHistoryModal") {
+        activePaymentItemId = null;
+      }
     }
 
     function exportCSV() {
       const filtered = getFilteredBatchItems();
       const isAdmin = currentRole === "admin";
       const canSeeMoney = isAdmin || currentRole === "page";
+      const canSeeCargo = isAdmin || currentRole === "office";
 
-      const headers = ["#", "Batch", "Customer", "UK Boxes", "Received Boxes", "UK KG", "Actual KG", "KG Match", "UK Approved", "Delivery Mode", "Partial Released Boxes", "Released", "Released Time", "Original Notes", "Office Note"];
-      if (canSeeMoney) {
-        headers.push("Payment", "Currency", "Paid Amount", "Rate", "Paid KG", "Payment Note");
-      }
+      const headers = ["No", "Batch", "Customer"];
+      if (canSeeCargo) headers.push("UK Boxes", "Received Boxes", "UK KG", "Actual KG", "KG Match");
+      if (canSeeMoney) headers.push("Payment", "Currency", "Amount", "Exchange Rate", "Paid KG");
+      headers.push("UK Approved", "Delivery Mode", "Released", "Released Time", "Original Notes", "Office Note", "Payment Note");
 
-      const rows = [headers];
-      filtered.forEach(function (entry) {
-        const item = entry.item;
-        const r = [
-          entry.batchNo,
-          item.batch,
-          item.customer,
-          getUkBoxes(item),
-          getReceivedBoxes(item),
-          getUkKg(item),
-          getActualKg(item),
-          item.kgMatch,
-          item.ukApproved ? "Yes" : "No",
-          getDeliveryModeLabel(item.deliveryMode),
-          getPartialReleasedCount(item),
-          item.released ? "Yes" : "No",
-          getReleasedStamp(item),
-          item.notes || "",
-          item.remainingNote || ""
-        ];
-        if (canSeeMoney) {
-          r.push(item.payment, item.paidCurrency || "GBP", item.paidAmount != null ? item.paidAmount : "", getExchangeRate(item), getPaidKg(item), item.paymentNote || "");
-        }
-        rows.push(r);
+      const rows = filtered.map(function (entry) {
+        const i = entry.item;
+        const r = [entry.batchNo, i.batch, i.customer];
+        if (canSeeCargo) r.push(getUkBoxes(i), getReceivedBoxes(i), getUkKg(i), getActualKg(i), i.kgMatch);
+        if (canSeeMoney) r.push(i.payment, i.paidCurrency || "GBP", i.paidAmount || "", getExchangeRate(i), getPaidKg(i));
+        r.push(
+          i.ukApproved ? "Yes" : "No",
+          getDeliveryModeLabel(i.deliveryMode) || "",
+          i.released ? "Yes" : "No",
+          getReleasedStamp(i) || "",
+          i.notes || "",
+          i.remainingNote || "",
+          i.paymentNote || ""
+        );
+        return r.map(function (v) { return `"${String(v == null ? "" : v).replace(/"/g, '""')}"`; }).join(",");
       });
 
-      const csv = rows.map(function (r) {
-        return r.map(function (c) { return `"${String(c == null ? "" : c).replace(/"/g, '""')}"`; }).join(",");
-      }).join("\n");
+      const csv = [headers.join(",")].concat(rows).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `${activeBatch}_${currentRole}_report.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `${activeBatch}_${currentRole}.csv`;
       a.click();
-      URL.revokeObjectURL(url);
     }
 
-    function isUnidentifiedMatched(u) {
-      return !!(u && (u.status === "matched" || u.linkedCustomerId || u.linkedCustomerName));
+    function formatPdfDisplayNumber(num) {
+      if (num === null || num === undefined || num === "" || isNaN(Number(num))) return "-";
+      const n = Number(num);
+      return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(2)));
+    }
+
+    function buildPdfSheetHtml(filtered, fin, cargo, isAdmin, canSeeMoney, canSeeCargo) {
+      const generatedAt = new Date().toLocaleString();
+      const roleTitle = ROLE_LABELS[currentRole] || currentRole;
+
+      const kpiCardsHtml = `
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px;">
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#64748b;font-weight:700;">စုစုပေါင်း</div>
+            <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:2px;">${filtered.length}</div>
+          </div>
+          <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#047857;font-weight:700;">KG ကိုက်ညီပြီး</div>
+            <div style="font-size:16px;font-weight:800;color:#059669;margin-top:2px;">${filtered.filter(function (e) { return e.item.kgMatch === "Match"; }).length}</div>
+          </div>
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#1d4ed8;font-weight:700;">Paid ပြီး</div>
+            <div style="font-size:16px;font-weight:800;color:#2563eb;margin-top:2px;">${filtered.filter(function (e) { return e.item.payment === "Paid"; }).length}</div>
+          </div>
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#6d28d9;font-weight:700;">UK Approved</div>
+            <div style="font-size:16px;font-weight:800;color:#7c3aed;margin-top:2px;">${filtered.filter(function (e) { return e.item.ukApproved; }).length}</div>
+          </div>
+          <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#0f766e;font-weight:700;">ထုတ်ပေးနိုင်ပြီ</div>
+            <div style="font-size:16px;font-weight:800;color:#0d9488;margin-top:2px;">${filtered.filter(function (e) { return !e.item.released && isReadyToRelease(e.item); }).length}</div>
+          </div>
+          <div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;">
+            <div style="font-size:10px;color:#334155;font-weight:700;">ထုတ်ပေးပြီး</div>
+            <div style="font-size:16px;font-weight:800;color:#1e293b;margin-top:2px;">${filtered.filter(function (e) { return e.item.released; }).length}</div>
+          </div>
+        </div>
+      `;
+
+      const summaryBoxes = [];
+      if (isAdmin) {
+        summaryBoxes.push(`
+          <div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:8px 12px;flex:1;">
+            <div style="font-size:10.5px;font-weight:700;color:#312e81;">စုစုပေါင်း Pound (£ GBP)</div>
+            <div style="font-size:15px;font-weight:800;color:#4338ca;margin-top:2px;">${fmtGbp(fin.totalGbp)}</div>
+            <div style="font-size:10px;color:#475569;margin-top:2px;">ရှင်းပြီး: ${fmtGbp(fin.paidGbp)} | ကျန်: ${fmtGbp(fin.unpaidGbp)}</div>
+          </div>
+          <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 12px;flex:1;">
+            <div style="font-size:10.5px;font-weight:700;color:#064e3b;">စုစုပေါင်း ကျပ်ငွေ (Ks MMK)</div>
+            <div style="font-size:15px;font-weight:800;color:#047857;margin-top:2px;">${fmtMmk(fin.totalMmk)}</div>
+            <div style="font-size:10px;color:#475569;margin-top:2px;">ရှင်းပြီး: ${fmtMmk(fin.paidMmk)} | ကျန်: ${fmtMmk(fin.unpaidMmk)}</div>
+          </div>
+        `);
+      }
+      if (canSeeCargo) {
+        summaryBoxes.push(`
+          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:8px 12px;flex:1;">
+            <div style="font-size:10.5px;font-weight:700;color:#0c4a6e;">စုစုပေါင်း ပုံး (UK / ရုံးစစ်)</div>
+            <div style="font-size:15px;font-weight:800;color:#0369a1;margin-top:2px;">${cargo.ukBoxesSum} / ${cargo.rcvBoxesSum} ပုံး</div>
+          </div>
+          <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:8px 12px;flex:1;">
+            <div style="font-size:10.5px;font-weight:700;color:#581c87;">စုစုပေါင်း KG (UK / ရုံးစစ်)</div>
+            <div style="font-size:15px;font-weight:800;color:#7e22ce;margin-top:2px;">${cargo.ukKgSum.toFixed(1)} / ${cargo.rcvKgSum.toFixed(1)} kg</div>
+          </div>
+        `);
+      }
+
+      const totalsRowHtml = summaryBoxes.length > 0
+        ? `<div style="display:flex;gap:10px;margin-bottom:12px;">${summaryBoxes.join("")}</div>`
+        : "";
+
+      const headers = [`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:center;width:36px;">#</th>`, `<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:left;">Customer နာမည်</th>`];
+      if (canSeeCargo) {
+        headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:left;">ပုံး (UK/ရုံး)</th>`);
+        headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:left;">KG (UK/ရုံး)</th>`);
+        headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:center;">KG စစ်</th>`);
+      }
+      if (canSeeMoney) {
+        headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:left;">ငွေရှင်းမှု / ပမာဏ</th>`);
+      }
+      headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:center;">UK Approve</th>`);
+      headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:left;">Notes & မှတ်ချက်</th>`);
+      headers.push(`<th style="padding:7px 8px;border-bottom:2px solid #cbd5e1;text-align:center;">ထုတ်ပေးမှု</th>`);
+
+      const bodyRows = filtered.map(function (entry, idx) {
+        const item = entry.item;
+        const batchNo = entry.batchNo;
+        const ukBox = getUkBoxes(item);
+        const rcvBox = getReceivedBoxes(item);
+        const ukKg = formatPdfDisplayNumber(getUkKg(item));
+        const actKg = formatPdfDisplayNumber(getActualKg(item));
+        const bg = idx % 2 === 1 ? "#f8fafc" : "#ffffff";
+
+        const cells = [
+          `<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:700;color:#64748b;">${batchNo}</td>`,
+          `<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;">${escapeHtml(item.customer || "")}</td>`
+        ];
+
+        if (canSeeCargo) {
+          const rcvBoxTxt = rcvBox !== "" ? `${rcvBox} ပုံး` : "-";
+          cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;color:#1e293b;">UK: <b>${ukBox} ပုံး</b><br><span style="color:#475569;">ရုံး: <b>${rcvBoxTxt}</b></span></td>`);
+          cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;color:#1e293b;">UK: <b>${ukKg}${ukKg !== "-" ? " kg" : ""}</b><br><span style="color:#475569;">ရုံး: <b>${actKg}${actKg !== "-" ? " kg" : ""}</b></span></td>`);
+          const kgTxt = item.kgMatch === "Match" ? "✅ ကိုက်" : (item.kgMatch === "Partial" ? "📦 တချို့" : "⏳ စစ်ဆဲ");
+          cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:700;">${kgTxt}</td>`);
+        }
+
+        if (canSeeMoney) {
+          const cur = item.paidCurrency || "GBP";
+          const amt = parseFloat(item.paidAmount);
+          const amtStr = !isNaN(amt) && amt > 0 ? (cur === "MMK" ? fmtMmk(amt) : fmtGbp(amt)) : "-";
+          const rateStr = (cur === "MMK" && getExchangeRate(item)) ? ` @${escapeHtml(getExchangeRate(item))}` : "";
+          const payTxt = item.payment === "Paid" ? "✅ Paid" : (item.payment === "Partial Paid" ? "🔀 ခွဲရှင်း" : "❌ Unpaid");
+          cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;"><b>${payTxt}</b><br><span style="color:#334155;">${amtStr}${rateStr}</span></td>`);
+        }
+
+        const ukTxt = item.ukApproved ? "✅ Approved" : (getUkApprovedBoxesCount(item) > 0 ? `🔀 ${getUkApprovedBoxesCount(item)} ပုံး` : "⏳ စောင့်ဆဲ");
+        cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:700;">${ukTxt}</td>`);
+
+        const noteParts = [];
+        if ((item.notes || "").trim()) noteParts.push(`UK: ${escapeHtml(item.notes.trim())}`);
+        if ((item.remainingNote || "").trim()) noteParts.push(`ရုံး: ${escapeHtml(item.remainingNote.trim())}`);
+        if (canSeeMoney && (item.paymentNote || "").trim()) noteParts.push(`ငွေ: ${escapeHtml(item.paymentNote.trim())}`);
+        cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;color:#334155;max-width:220px;word-break:break-word;">${noteParts.length > 0 ? noteParts.join("<br>") : "-"}</td>`);
+
+        const modeLbl = getDeliveryModeLabel(item.deliveryMode);
+        const relStamp = getReleasedStamp(item);
+        const pRel = getPartialReleasedCount(item);
+        const relTxt = item.released
+          ? `🚚 ထုတ်ပြီး✓${modeLbl ? " (" + escapeHtml(modeLbl) + ")" : ""}${relStamp ? "<br><span style='font-size:9.5px;color:#047857;'>" + escapeHtml(relStamp) + "</span>" : ""}`
+          : (pRel > 0
+            ? `📦 ${pRel}/${getEffectiveTotalBoxes(item)} ထုတ်ပြီး${modeLbl ? " (" + escapeHtml(modeLbl) + ")" : ""}`
+            : (isReadyToRelease(item) ? `✅ ထုတ်နိုင်ပြီ${modeLbl ? " (" + escapeHtml(modeLbl) + ")" : ""}` : (modeLbl ? escapeHtml(modeLbl) : "-")));
+        cells.push(`<td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:600;">${relTxt}</td>`);
+
+        return `<tr style="background:${bg};page-break-inside:avoid;">${cells.join("")}</tr>`;
+      }).join("");
+
+      return `
+        <div style="padding:24px 28px;background:#ffffff;color:#0f172a;font-family:'Plus Jakarta Sans','Noto Sans Myanmar',system-ui,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px;">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;">UK → MM Cargo Operations — ${escapeHtml(activeBatch)}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">View Role: <b>${escapeHtml(roleTitle)}</b> • Total Records: <b>${filtered.length}</b></div>
+            </div>
+            <div style="text-align:right;font-size:10.5px;color:#64748b;">
+              <div>Generated: ${escapeHtml(generatedAt)}</div>
+            </div>
+          </div>
+          ${kpiCardsHtml}
+          ${totalsRowHtml}
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#f1f5f9;color:#1e293b;">${headers.join("")}</tr>
+            </thead>
+            <tbody>${bodyRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function downloadPDF() {
+      if (isGeneratingPdf) return;
+      const filtered = getFilteredBatchItems();
+      if (filtered.length === 0) {
+        return alert("PDF ထုတ်ရန် စာရင်း မရှိပါ။");
+      }
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        return alert("PDF library ခေါ်ယူ၍ မရသေးပါ — အင်တာနက်လိုင်း စစ်ဆေးပြီး Refresh လုပ်ပါ။");
+      }
+
+      isGeneratingPdf = true;
+      const btn = document.getElementById("pdfDownloadBtn");
+      const origBtnText = btn ? btn.textContent : "📄 PDF";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ PDF...";
+      }
+
+      const stage = document.getElementById("pdfRenderStage");
+      try {
+        const isAdmin = currentRole === "admin";
+        const canSeeMoney = isAdmin || currentRole === "page";
+        const canSeeCargo = isAdmin || currentRole === "office";
+        const fin = calcFinancialTotals(filtered);
+        const cargo = calcBatchCargoTotals(filtered.map(function (e) { return e.item; }));
+
+        stage.innerHTML = buildPdfSheetHtml(filtered, fin, cargo, isAdmin, canSeeMoney, canSeeCargo);
+        await new Promise(function (r) { setTimeout(r, 120); });
+
+        const canvas = await window.html2canvas(stage.firstElementChild, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 18;
+        const printableWidth = pageWidth - margin * 2;
+        const printableHeight = pageHeight - margin * 2;
+
+        const imgWidth = printableWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        if (imgHeight <= printableHeight) {
+          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          pdf.addImage(imgData, "JPEG", margin, margin, imgWidth, imgHeight);
+        } else {
+          const sliceHeightPx = Math.floor((printableHeight * canvas.width) / imgWidth);
+          let yOffsetPx = 0;
+          let pageIndex = 0;
+
+          while (yOffsetPx < canvas.height) {
+            const currentSlicePx = Math.min(sliceHeightPx, canvas.height - yOffsetPx);
+            const sliceCanvas = document.createElement("canvas");
+            sliceCanvas.width = canvas.width;
+            sliceCanvas.height = currentSlicePx;
+            const sctx = sliceCanvas.getContext("2d");
+            sctx.fillStyle = "#ffffff";
+            sctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+            sctx.drawImage(
+              canvas,
+              0, yOffsetPx, canvas.width, currentSlicePx,
+              0, 0, canvas.width, currentSlicePx
+            );
+
+            const sliceData = sliceCanvas.toDataURL("image/jpeg", 0.92);
+            const sliceRenderHeightPt = (currentSlicePx * imgWidth) / canvas.width;
+
+            if (pageIndex > 0) pdf.addPage();
+            pdf.addImage(sliceData, "JPEG", margin, margin, imgWidth, sliceRenderHeightPt);
+
+            yOffsetPx += currentSlicePx;
+            pageIndex++;
+          }
+        }
+
+        pdf.save(`${activeBatch}_${currentRole}.pdf`);
+      } catch (err) {
+        alert(`PDF ထုတ်ရာတွင် အခက်အခဲ ရှိပါသည်: ${err.message}`);
+      } finally {
+        stage.innerHTML = "";
+        isGeneratingPdf = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origBtnText;
+        }
+      }
+    }
+
+    let activeUnidentifiedEditId = null;
+    let draftUnidentifiedPhotos = [];
+    let activeLinkUnidentifiedId = null;
+
+    function ensureUnidentifiedArray() {
+      if (!Array.isArray(appData.unidentified)) {
+        appData.unidentified = [];
+      }
+      return appData.unidentified;
     }
 
     function getUnidentifiedSeqNumber(u) {
-      if (u && typeof u.seqNum === "number" && u.seqNum > 0) return u.seqNum;
-      const all = Array.isArray(appData.unidentified) ? appData.unidentified : [];
-      const idx = all.findIndex(function (x) { return x.id === u.id; });
-      return idx >= 0 ? idx + 1 : 1;
+      if (u && typeof u.seqNumber === "number" && u.seqNumber > 0) return u.seqNumber;
+      const list = ensureUnidentifiedArray();
+      const sameBatch = list.filter(function (x) { return x.batch === (u ? u.batch : activeBatch); });
+      const idx = sameBatch.findIndex(function (x) { return x.id === (u ? u.id : ""); });
+      return idx >= 0 ? idx + 1 : sameBatch.length + 1;
     }
 
-    function getNextUnidentifiedSeqNumber() {
-      const all = Array.isArray(appData.unidentified) ? appData.unidentified : [];
-      let maxSeq = 0;
-      all.forEach(function (u) {
-        if (typeof u.seqNum === "number" && u.seqNum > maxSeq) maxSeq = u.seqNum;
+    function getNextUnidentifiedSeqNumber(batchName) {
+      const list = ensureUnidentifiedArray().filter(function (x) { return x.batch === batchName; });
+      let maxSeq = list.length;
+      list.forEach(function (x) {
+        if (typeof x.seqNumber === "number" && x.seqNumber > maxSeq) {
+          maxSeq = x.seqNumber;
+        }
       });
-      return Math.max(maxSeq, all.length) + 1;
+      return maxSeq + 1;
     }
 
-    let editingUnidentifiedId = null;
-    let draftUnidentifiedPhotos = [];
-    let linkingUnidentifiedId = null;
+    function getUnidentifiedStatusMeta(u) {
+      if (u.status === "matched" || u.linkedCustomerId || u.linkedCustomerName) {
+        return {
+          key: "matched",
+          label: "✅ ချိတ်/မှတ်ပြီး (Matched)",
+          badgeCls: "bg-emerald-100 text-emerald-900 border-emerald-300"
+        };
+      }
+      if (u.status === "hold") {
+        return {
+          key: "hold",
+          label: "📦 ရုံးတွင် ခေတ္တထိန်းထားဆဲ",
+          badgeCls: "bg-sky-100 text-sky-900 border-sky-300"
+        };
+      }
+      return {
+        key: "investigating",
+        label: "🔍 စုံစမ်းဆဲ / UK မေးဆဲ",
+        badgeCls: "bg-rose-100 text-rose-800 border-rose-300"
+      };
+    }
 
     function renderUnidentifiedBoxes() {
       const grid = document.getElementById("unidentifiedGrid");
-      const empty = document.getElementById("unidentifiedEmpty");
-      if (!grid || !empty) return;
+      const emptyEl = document.getElementById("unidentifiedEmpty");
+      if (!grid || !emptyEl) return;
 
-      if (!Array.isArray(appData.unidentified)) appData.unidentified = [];
+      const list = ensureUnidentifiedArray().filter(function (u) { return u.batch === activeBatch; });
+      const totalCount = list.length;
+      const matchedCount = list.filter(function (u) { return getUnidentifiedStatusMeta(u).key === "matched"; }).length;
+      const openCount = totalCount - matchedCount;
 
-      const batchUnid = appData.unidentified.filter(function (u) { return u.batch === activeBatch; });
-      const openCount = batchUnid.filter(function (u) { return !isUnidentifiedMatched(u); }).length;
-      const matchedCount = batchUnid.filter(function (u) { return isUnidentifiedMatched(u); }).length;
-
-      document.getElementById("unidentifiedCountBadge").textContent = `စုစုပေါင်း ${batchUnid.length}`;
+      document.getElementById("unidentifiedCountBadge").textContent = `စုစုပေါင်း ${totalCount}`;
       document.getElementById("unidentifiedOpenBadge").textContent = `စုံစမ်းဆဲ ${openCount}`;
       document.getElementById("unidentifiedMatchedBadge").textContent = `✅ ချိတ်ပြီး ${matchedCount}`;
 
       const filterEl = document.getElementById("unidentifiedFilter");
       const filterVal = filterEl ? filterEl.value : "all";
 
-      const visibleList = batchUnid.filter(function (u) {
-        const matched = isUnidentifiedMatched(u);
-        if (filterVal === "open") return !matched;
-        if (filterVal === "matched") return matched;
+      const filtered = list.filter(function (u) {
+        const st = getUnidentifiedStatusMeta(u).key;
+        if (filterVal === "open") return st !== "matched";
+        if (filterVal === "matched") return st === "matched";
         return true;
       });
 
-      const canEdit = currentRole === "admin" || currentRole === "office";
-      const isAdmin = currentRole === "admin";
-      const addBtn = document.getElementById("addUnidentifiedBtn");
-      if (addBtn) addBtn.classList.toggle("hidden", !canEdit);
-
-      if (visibleList.length === 0) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyEl.classList.remove("hidden");
+        emptyEl.innerHTML = totalCount === 0
+          ? `ဒီ Batch ထဲမှာ Unidentified ပုံး မှတ်တမ်း မရှိသေးပါ။ နာမည်မပါ ပုံးရောက်လာပါက <b>+ Unidentified ပုံးထည့်မည်</b> နှိပ်ပြီး ဓာတ်ပုံနဲ့ မှတ်ထားနိုင်ပါသည်။`
+          : `ရွေးချယ်ထားသော Filter အရ Unidentified ပုံး မရှိပါ။`;
         return;
       }
-      empty.classList.add("hidden");
+      emptyEl.classList.add("hidden");
 
-      grid.innerHTML = visibleList.map(function (u) {
+      const canEdit = currentRole === "admin" || currentRole === "office";
+
+      filtered.forEach(function (u) {
         const seq = getUnidentifiedSeqNumber(u);
-        const matched = isUnidentifiedMatched(u);
-        const boxCnt = Math.max(1, parseInt(u.boxCount, 10) || 1);
-        const kgTxt = (u.kg != null && u.kg !== "") ? `${u.kg} kg` : "-";
+        const stMeta = getUnidentifiedStatusMeta(u);
         const photos = Array.isArray(u.photos) ? u.photos : [];
-        const tagTxt = (u.tag || "").trim();
-        const notesTxt = (u.notes || "").trim();
-        const statusBadge = matched
-          ? `<span class="text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full whitespace-nowrap">✅ Matched / ချိတ်ပြီး</span>`
-          : (u.status === "hold"
-            ? `<span class="text-[10.5px] font-bold bg-sky-100 text-sky-800 border border-sky-300 px-2 py-0.5 rounded-full whitespace-nowrap">📦 ထိန်းထားဆဲ</span>`
-            : `<span class="text-[10.5px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full whitespace-nowrap">🔍 စုံစမ်းဆဲ</span>`);
-
-        const linkedBanner = matched
-          ? `<div class="bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px] text-emerald-950 font-semibold">
-               🔗 ချိတ်ဆက်ပြီး: <b>${escapeHtml(u.linkedCustomerName || "Customer")}</b>${u.linkedAtLabel ? ` <span class="text-[10px] text-emerald-700 font-normal">(${escapeHtml(u.linkedAtLabel)})</span>` : ""}
-             </div>`
-          : "";
+        const boxesNum = Math.max(1, parseInt(u.boxCount, 10) || 1);
+        const kgText = (u.kg !== null && u.kg !== undefined && u.kg !== "") ? `${u.kg} kg` : "-";
+        const tagText = (u.tag || "").trim();
+        const notesText = (u.notes || "").trim();
+        const linkedName = (u.linkedCustomerName || "").trim();
+        const isMatched = stMeta.key === "matched";
 
         const thumbsHtml = photos.length > 0
-          ? `<div class="grid grid-cols-3 gap-1.5">
+          ? `<div class="grid grid-cols-3 gap-1.5 mt-2">
                ${photos.map(function (src, pIdx) {
-                 const cap = `Unidentified #${seq} (${boxCnt} ပုံး) — ပုံ #${pIdx + 1}`;
-                 return `<button type="button" onclick="openPhotoLightbox('${escapeAttr(src)}', '${escapeAttr(cap)}')" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 hover:ring-2 hover:ring-amber-400 transition">
-                   <img src="${src}" alt="${escapeAttr(cap)}" class="w-full h-full object-cover" />
+                 const cap = `Unidentified #${seq} (${activeBatch}) — ပုံ ${pIdx + 1}/${photos.length}${tagText ? " • " + tagText : ""}`;
+                 return `<button type="button" onclick="openPhotoLightbox('${escapeAttr(src)}', '${escapeAttr(cap)}')" class="group relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                   <img src="${src}" alt="${escapeAttr(cap)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-150" />
                  </button>`;
                }).join("")}
              </div>`
-          : `<div class="bg-slate-50 border border-dashed border-slate-200 rounded-xl py-3 text-center text-[11px] text-slate-400">ဓာတ်ပုံ မထည့်ရသေးပါ</div>`;
+          : `<div class="mt-2 py-2.5 px-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-[11px] text-slate-400 text-center">ဓာတ်ပုံ မထည့်ရသေးပါ</div>`;
 
-        const actionsHtml = canEdit
-          ? `<div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-slate-100">
-               <div class="flex items-center gap-1">
-                 <button type="button" onclick="openUnidentifiedModal('${u.id}')" class="h-7 px-2.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">✏️ ပြင်မည်</button>
-                 ${!matched ? `<button type="button" onclick="openLinkUnidentifiedModal('${u.id}')" class="h-7 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">🔗 Customer ချိတ်မည်</button>` : ""}
-               </div>
-               ${isAdmin ? `<button type="button" onclick="deleteUnidentifiedBox('${u.id}')" class="h-7 px-2 rounded-lg text-[11px] text-rose-500 hover:bg-rose-50 transition">🗑️</button>` : ""}
+        const linkedBanner = linkedName
+          ? `<div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-2.5 py-1.5 text-[11px] font-bold flex items-center justify-between gap-1">
+               <span class="truncate">🔗 ချိတ်ဆက်ပြီး: ${escapeHtml(linkedName)}</span>
+               <span class="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-md shrink-0">Matched</span>
              </div>`
           : "";
 
-        return `
-          <div class="border ${matched ? 'border-emerald-200 bg-emerald-50/20' : 'border-amber-200 bg-white'} rounded-2xl p-3 space-y-2.5 shadow-2xs flex flex-col justify-between">
-            <div class="space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-extrabold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-lg">Unidentified #${seq}</span>
-                    <span class="text-xs font-bold text-slate-800">📦 ${boxCnt} ပုံး</span>
-                    <span class="text-[11px] font-semibold text-slate-600">• ⚖️ ${kgTxt}</span>
-                  </div>
-                  ${u.createdAtLabel ? `<p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(u.createdAtLabel)}</p>` : ""}
+        const actionButtons = canEdit
+          ? `<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5">
+               <div class="flex items-center gap-1.5 flex-wrap">
+                 <button type="button" onclick="openUnidentifiedModal('${u.id}')" class="h-7 px-2.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                   ✏️ ပြင်မည်
+                 </button>
+                 <button type="button" onclick="openLinkUnidentifiedModal('${u.id}')" class="h-7 px-2.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                   ${isMatched ? "🔄 ပြန်ချိတ် / မှတ်မည်" : "🔗 Customer ချိတ်မည်"}
+                 </button>
+               </div>
+               <button type="button" onclick="deleteUnidentifiedBox('${u.id}')" title="ဖျက်မည်" class="h-7 px-2 rounded-xl text-[11px] text-rose-500 hover:bg-rose-50 transition">
+                 🗑️
+               </button>
+             </div>`
+          : "";
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-3.5 border shadow-2xs flex flex-col justify-between gap-2.5 transition ${isMatched ? "bg-emerald-50/25 border-emerald-300/90" : "bg-white border-amber-200/90"}`;
+        card.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs sm:text-sm font-extrabold text-slate-900 bg-amber-100 text-amber-950 px-2.5 py-0.5 rounded-lg">Unidentified #${seq}</span>
+                  <span class="text-[11px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-lg">📦 ${boxesNum} ပုံး</span>
+                  <span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">⚖️ ${kgText}</span>
                 </div>
-                ${statusBadge}
+                ${u.createdAtLabel ? `<p class="text-[10px] text-slate-400 mt-1">🕒 ${escapeHtml(u.createdAtLabel)}</p>` : ""}
               </div>
-
-              ${linkedBanner}
-
-              ${tagTxt ? `<div class="text-xs font-bold text-indigo-900 bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-2.5 py-1.5">🏷️ ${escapeHtml(tagTxt)}</div>` : ""}
-
-              ${thumbsHtml}
-
-              ${notesTxt ? `<p class="text-xs text-slate-700 bg-amber-50/60 border border-amber-200/70 rounded-xl p-2 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(notesTxt)}</p>` : ""}
+              <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${stMeta.badgeCls}">${stMeta.label}</span>
             </div>
 
-            ${actionsHtml}
+            ${tagText ? `<div class="text-xs font-bold text-indigo-900 bg-indigo-50/80 border border-indigo-200/80 rounded-xl px-2.5 py-1.5">🏷️ အမှတ်အသား: ${escapeHtml(tagText)}</div>` : ""}
+            ${linkedBanner}
+            ${notesText ? `<p class="text-xs text-slate-700 bg-slate-50 border border-slate-200/70 rounded-xl p-2 whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(notesText)}</p>` : ""}
+            ${thumbsHtml}
           </div>
+          ${actionButtons}
         `;
-      }).join("");
+        grid.appendChild(card);
+      });
     }
 
     function openUnidentifiedModal(id) {
       if (currentRole !== "admin" && currentRole !== "office") return;
-      editingUnidentifiedId = id || null;
-
+      const list = ensureUnidentifiedArray();
       const batchSel = document.getElementById("unidBatchSelect");
       batchSel.innerHTML = appData.batches.map(function (b) {
         return `<option value="${escapeAttr(b)}" ${b === activeBatch ? "selected" : ""}>${escapeHtml(b)}</option>`;
@@ -4313,23 +4628,25 @@
 
       document.getElementById("unidPhotoInput").value = "";
 
-      if (editingUnidentifiedId) {
-        const existing = (appData.unidentified || []).find(function (x) { return x.id === editingUnidentifiedId; });
+      if (id) {
+        const existing = list.find(function (x) { return x.id === id; });
         if (!existing) return;
+        activeUnidentifiedEditId = id;
         const seq = getUnidentifiedSeqNumber(existing);
-        document.getElementById("unidentifiedModalTitle").textContent = `✏️ Unidentified #${seq} ပြင်ဆင်ရန်`;
-        document.getElementById("unidentifiedModalCode").textContent = `Code: Unidentified #${seq} (${existing.batch})`;
+        document.getElementById("unidentifiedModalTitle").textContent = `✏️ Unidentified #${seq} ပြင်ဆင်မည်`;
+        document.getElementById("unidentifiedModalCode").textContent = `Batch: ${existing.batch}`;
         batchSel.value = existing.batch || activeBatch;
         document.getElementById("unidStatusSelect").value = existing.status || "investigating";
         document.getElementById("unidBoxesInput").value = Math.max(1, parseInt(existing.boxCount, 10) || 1);
-        document.getElementById("unidKgInput").value = (existing.kg != null && existing.kg !== "") ? existing.kg : "";
+        document.getElementById("unidKgInput").value = (existing.kg !== null && existing.kg !== undefined) ? existing.kg : "";
         document.getElementById("unidTagInput").value = existing.tag || "";
         document.getElementById("unidNotesInput").value = existing.notes || "";
         draftUnidentifiedPhotos = Array.isArray(existing.photos) ? existing.photos.slice() : [];
       } else {
-        const nextSeq = getNextUnidentifiedSeqNumber();
-        document.getElementById("unidentifiedModalTitle").textContent = "+ Unidentified ပုံး အသစ်ထည့်မည်";
-        document.getElementById("unidentifiedModalCode").textContent = `အလိုအလျောက် Code: Unidentified #${nextSeq}`;
+        activeUnidentifiedEditId = null;
+        const nextSeq = getNextUnidentifiedSeqNumber(activeBatch);
+        document.getElementById("unidentifiedModalTitle").textContent = `❓ Unidentified ပုံးအသစ် မှတ်မည်`;
+        document.getElementById("unidentifiedModalCode").textContent = `သတ်မှတ်မည့် အမှတ်စဉ်: Unidentified #${nextSeq} (${activeBatch})`;
         batchSel.value = activeBatch;
         document.getElementById("unidStatusSelect").value = "investigating";
         document.getElementById("unidBoxesInput").value = "1";
@@ -4339,11 +4656,11 @@
         draftUnidentifiedPhotos = [];
       }
 
-      renderUnidPhotoDraftPreviews();
+      renderUnidentifiedPhotoPreviews();
       document.getElementById("unidentifiedModal").classList.remove("hidden");
     }
 
-    function renderUnidPhotoDraftPreviews() {
+    function renderUnidentifiedPhotoPreviews() {
       const box = document.getElementById("unidPhotoPreviewList");
       if (!box) return;
       if (draftUnidentifiedPhotos.length === 0) {
@@ -4354,15 +4671,17 @@
         return `
           <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
             <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-cover" />
-            <button type="button" onclick="removeDraftUnidPhoto(${idx})" title="ပုံဖျက်မည်" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs font-bold flex items-center justify-center hover:bg-rose-600">✕</button>
+            <button type="button" onclick="removeDraftUnidentifiedPhoto(${idx})" title="ပုံဖျက်မည်" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/80 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">
+              ✕
+            </button>
           </div>
         `;
       }).join("");
     }
 
-    function removeDraftUnidPhoto(idx) {
+    function removeDraftUnidentifiedPhoto(idx) {
       draftUnidentifiedPhotos.splice(idx, 1);
-      renderUnidPhotoDraftPreviews();
+      renderUnidentifiedPhotoPreviews();
     }
 
     function compressImageFileToDataUrl(file, maxDim, quality) {
@@ -4383,10 +4702,10 @@
               }
             }
             const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
+            canvas.width = Math.max(1, w);
+            canvas.height = Math.max(1, h);
             const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = reject;
@@ -4399,111 +4718,122 @@
 
     async function handleUnidentifiedPhotoFiles(fileList) {
       if (!fileList || fileList.length === 0) return;
-      const files = Array.from(fileList);
-      for (let i = 0; i < files.length; i++) {
-        if (draftUnidentifiedPhotos.length >= 3) {
-          alert("တစ်ပုံးလျှင် ဓာတ်ပုံ အများဆုံး ၃ ပုံအထိ ထည့်နိုင်ပါသည်။");
-          break;
-        }
-        try {
-          const compressed = await compressImageFileToDataUrl(files[i], 900, 0.72);
-          draftUnidentifiedPhotos.push(compressed);
-        } catch (err) {}
+      const remainingSlots = Math.max(0, 3 - draftUnidentifiedPhotos.length);
+      if (remainingSlots === 0) {
+        alert("တစ်ပုံးလျှင် ဓာတ်ပုံ ၃ ပုံအထိသာ ထည့်နိုင်ပါသည်။");
+        return;
       }
-      renderUnidPhotoDraftPreviews();
+      const files = Array.from(fileList).slice(0, remainingSlots);
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const dataUrl = await compressImageFileToDataUrl(files[i], 800, 0.72);
+          draftUnidentifiedPhotos.push(dataUrl);
+        } catch (e) {}
+      }
+      renderUnidentifiedPhotoPreviews();
     }
 
     function saveUnidentifiedBox() {
       if (currentRole !== "admin" && currentRole !== "office") return;
-      if (!Array.isArray(appData.unidentified)) appData.unidentified = [];
-
+      const list = ensureUnidentifiedArray();
       const batch = document.getElementById("unidBatchSelect").value || activeBatch;
       const status = document.getElementById("unidStatusSelect").value || "investigating";
       const boxCount = Math.max(1, parseInt(document.getElementById("unidBoxesInput").value, 10) || 1);
-      const rawKg = document.getElementById("unidKgInput").value.trim();
-      const kgVal = rawKg !== "" && !isNaN(parseFloat(rawKg)) ? parseFloat(rawKg) : null;
+      const kgRaw = document.getElementById("unidKgInput").value.trim();
+      const kg = kgRaw !== "" && !isNaN(parseFloat(kgRaw)) ? parseFloat(kgRaw) : null;
       const tag = document.getElementById("unidTagInput").value.trim();
       const notes = document.getElementById("unidNotesInput").value.trim();
 
-      let targetId = editingUnidentifiedId;
+      let savedId = activeUnidentifiedEditId;
 
-      if (editingUnidentifiedId) {
-        const idx = appData.unidentified.findIndex(function (x) { return x.id === editingUnidentifiedId; });
-        if (idx === -1) return;
-        const u = appData.unidentified[idx];
-        u.batch = batch;
-        u.boxCount = boxCount;
-        u.kg = kgVal;
-        u.tag = tag;
-        u.notes = notes;
-        u.photos = draftUnidentifiedPhotos.slice(0, 3);
-        if (status === "matched" && !u.linkedCustomerName) {
-          u.status = "matched";
-          u.linkedCustomerName = tag || `Unidentified #${getUnidentifiedSeqNumber(u)}`;
-          u.linkedAtLabel = `Marked: ${formatShortDateTime(new Date())}`;
-        } else if (status !== "matched") {
-          u.status = status;
-        }
-        u.updatedAt = new Date().toISOString();
+      if (activeUnidentifiedEditId) {
+        const target = list.find(function (x) { return x.id === activeUnidentifiedEditId; });
+        if (!target) return;
+        target.batch = batch;
+        target.status = status;
+        target.boxCount = boxCount;
+        target.kg = kg;
+        target.tag = tag;
+        target.notes = notes;
+        target.photos = draftUnidentifiedPhotos.slice();
+        target.updatedAt = new Date().toISOString();
       } else {
-        targetId = "unid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-        const seqNum = getNextUnidentifiedSeqNumber();
-        const newRec = {
-          id: targetId,
-          seqNum: seqNum,
+        savedId = `unid_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const seqNumber = getNextUnidentifiedSeqNumber(batch);
+        list.push({
+          id: savedId,
+          seqNumber: seqNumber,
           batch: batch,
+          status: status,
           boxCount: boxCount,
-          kg: kgVal,
+          kg: kg,
           tag: tag,
           notes: notes,
-          photos: draftUnidentifiedPhotos.slice(0, 3),
-          status: status,
+          photos: draftUnidentifiedPhotos.slice(),
           linkedCustomerId: null,
-          linkedCustomerName: status === "matched" ? (tag || `Unidentified #${seqNum}`) : "",
-          linkedAtLabel: status === "matched" ? `Marked: ${formatShortDateTime(new Date())}` : "",
+          linkedCustomerName: "",
           createdAt: new Date().toISOString(),
-          createdAtLabel: `Logged: ${formatShortDateTime(new Date())}`
-        };
-        appData.unidentified.push(newRec);
+          createdAtLabel: formatShortDateTime(new Date())
+        });
       }
 
       activeBatch = batch;
+      activeUnidentifiedEditId = null;
+      draftUnidentifiedPhotos = [];
       closeModal("unidentifiedModal");
       renderAll();
-      saveToGitHub(null, 0, targetId);
+      saveToGitHub(null, 0, savedId);
     }
 
-    function openLinkUnidentifiedModal(unidId) {
+    function deleteUnidentifiedBox(id) {
       if (currentRole !== "admin" && currentRole !== "office") return;
-      const u = (appData.unidentified || []).find(function (x) { return x.id === unidId; });
-      if (!u) return;
-      linkingUnidentifiedId = unidId;
+      const list = ensureUnidentifiedArray();
+      const idx = list.findIndex(function (x) { return x.id === id; });
+      if (idx === -1) return;
+      const seq = getUnidentifiedSeqNumber(list[idx]);
+      if (!confirm(`Unidentified #${seq} မှတ်တမ်းကို ဖျက်မည်မှာ သေချာပါသလား?`)) return;
+      list.splice(idx, 1);
+      renderUnidentifiedBoxes();
+      saveToGitHub();
+    }
 
+    function openLinkUnidentifiedModal(id) {
+      if (currentRole !== "admin" && currentRole !== "office") return;
+      const list = ensureUnidentifiedArray();
+      const u = list.find(function (x) { return x.id === id; });
+      if (!u) return;
+
+      activeLinkUnidentifiedId = id;
       const seq = getUnidentifiedSeqNumber(u);
       const uBoxes = Math.max(1, parseInt(u.boxCount, 10) || 1);
-      const kgInfo = (u.kg != null && u.kg !== "") ? ` • ${u.kg} kg` : "";
-      document.getElementById("linkUnidSubtitle").textContent = `Unidentified #${seq} (${uBoxes} ပုံး${kgInfo})${u.tag ? " — " + u.tag : ""}`;
+      const uKgTxt = (u.kg !== null && u.kg !== undefined && u.kg !== "") ? `${u.kg} kg` : "KG မပါ";
 
-      const batchCustomers = appData.items.filter(function (i) { return i.batch === (u.batch || activeBatch); });
-      const custSel = document.getElementById("linkCustomerSelect");
+      document.getElementById("linkUnidSubtitle").textContent =
+        `Unidentified #${seq} (${uBoxes} ပုံး • ${uKgTxt}${u.tag ? " • " + u.tag : ""}) — Batch: ${u.batch}`;
+
+      const batchCustomers = appData.items.filter(function (i) { return i.batch === u.batch; });
+      const sel = document.getElementById("linkCustomerSelect");
+      sel.innerHTML = batchCustomers.map(function (c, idx) {
+        const cUk = getUkBoxes(c);
+        const cRcv = getReceivedBoxes(c);
+        const rcvLbl = cRcv !== "" ? `ရုံးစစ် ${cRcv} ပုံး` : "ရုံးစစ် မရှိသေး";
+        return `<option value="${escapeAttr(c.id)}" ${u.linkedCustomerId === c.id ? "selected" : ""}>#${idx + 1} ${escapeHtml(c.customer)} (UK ${cUk} ပုံး / ${rcvLbl})</option>`;
+      }).join("");
+
       const modeSel = document.getElementById("linkModeSelect");
-
       if (batchCustomers.length === 0) {
-        custSel.innerHTML = `<option value="">(ဤ Batch ထဲ Customer မရှိသေးပါ)</option>`;
         modeSel.value = "standalone";
       } else {
-        custSel.innerHTML = batchCustomers.map(function (c, i) {
-          return `<option value="${escapeAttr(c.id)}">#${i + 1} ${escapeHtml(c.customer)} (UK: ${getUkBoxes(c)} ပုံး / ရုံး: ${getReceivedBoxes(c) !== "" ? getReceivedBoxes(c) + " ပုံး" : "-"})</option>`;
-        }).join("");
         modeSel.value = "existing";
       }
 
-      document.getElementById("linkStandaloneName").value = u.tag ? `${u.tag} (Unidentified #${seq})` : `Customer (Unidentified #${seq})`;
+      document.getElementById("linkStandaloneName").value = u.linkedCustomerName || "";
       document.getElementById("linkStandaloneTotalBoxes").value = String(uBoxes);
-      document.getElementById("linkStandaloneNote").value = u.notes || "";
-      document.getElementById("linkNewCustomerName").value = u.tag || "";
+      document.getElementById("linkStandaloneNote").value = u.tag || "";
+
+      document.getElementById("linkNewCustomerName").value = u.linkedCustomerName || "";
       document.getElementById("linkNewCustomerUkBoxes").value = String(uBoxes);
-      document.getElementById("linkNewCustomerUkKg").value = (u.kg != null && u.kg !== "") ? String(u.kg) : "";
+      document.getElementById("linkNewCustomerUkKg").value = (u.kg !== null && u.kg !== undefined) ? String(u.kg) : "";
       document.getElementById("linkAddBoxAndKgCheckbox").checked = true;
 
       toggleLinkNewCustomerFields();
@@ -4512,171 +4842,112 @@
 
     function toggleLinkNewCustomerFields() {
       const mode = document.getElementById("linkModeSelect").value;
+      const isExisting = mode === "existing";
       const isStandalone = mode === "standalone";
-      const isNew = mode === "new";
-      document.getElementById("linkExistingCustomerWrap").classList.toggle("hidden", isStandalone || isNew);
-      document.getElementById("linkStandaloneCustomerWrap").classList.toggle("hidden", !isStandalone);
-      document.getElementById("linkNewCustomerWrap").classList.toggle("hidden", !isNew);
 
-      const addStatsLabel = document.getElementById("linkAddStatsLabel");
-      if (addStatsLabel) {
-        addStatsLabel.classList.toggle("hidden", isStandalone);
-      }
+      document.getElementById("linkExistingCustomerWrap").classList.toggle("hidden", !isExisting);
+      document.getElementById("linkStandaloneCustomerWrap").classList.toggle("hidden", !isStandalone);
+      document.getElementById("linkNewCustomerWrap").classList.add("hidden");
+      document.getElementById("linkAddStatsLabel").classList.toggle("hidden", !isExisting);
     }
 
     function confirmLinkUnidentifiedToCustomer() {
       if (currentRole !== "admin" && currentRole !== "office") return;
-      const u = (appData.unidentified || []).find(function (x) { return x.id === linkingUnidentifiedId; });
+      const list = ensureUnidentifiedArray();
+      const u = list.find(function (x) { return x.id === activeLinkUnidentifiedId; });
       if (!u) return;
 
-      const seq = getUnidentifiedSeqNumber(u);
       const mode = document.getElementById("linkModeSelect").value;
-      const addStats = document.getElementById("linkAddBoxAndKgCheckbox").checked;
+      const seq = getUnidentifiedSeqNumber(u);
       const uBoxes = Math.max(1, parseInt(u.boxCount, 10) || 1);
-      const uKg = (u.kg != null && u.kg !== "" && !isNaN(parseFloat(u.kg))) ? parseFloat(u.kg) : null;
-      const targetBatch = u.batch || activeBatch;
-      const nowStamp = formatShortDateTime(new Date());
+      const uKg = (u.kg !== null && u.kg !== undefined && u.kg !== "" && !isNaN(parseFloat(u.kg)))
+        ? parseFloat(u.kg)
+        : null;
 
-      let targetCustomer = null;
+      let targetItem = null;
+      let touchedItemId = null;
 
       if (mode === "standalone") {
-        const standaloneName = document.getElementById("linkStandaloneName").value.trim();
-        if (!standaloneName) {
-          alert("Customer နာမည် ရိုက်ထည့်ပါ။");
-          return;
+        const standName = document.getElementById("linkStandaloneName").value.trim();
+        if (!standName) {
+          return alert("Customer နာမည်အသစ် ရိုက်ထည့်ပါ။");
         }
         const totalEstBoxes = Math.max(uBoxes, parseInt(document.getElementById("linkStandaloneTotalBoxes").value, 10) || uBoxes);
-        const extraNote = document.getElementById("linkStandaloneNote").value.trim();
-        const combinedOfficeNote = [
-          `Unidentified #${seq} (${uBoxes} ပုံး${uKg != null ? ", " + uKg + " kg" : ""}) မှ ပေါင်းထည့်သည်`,
-          u.tag ? `အမှတ်အသား: ${u.tag}` : "",
-          extraNote
-        ].filter(Boolean).join(" | ");
+        const extraStandNote = document.getElementById("linkStandaloneNote").value.trim();
 
-        targetCustomer = {
-          id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          batch: targetBatch,
-          customer: standaloneName,
+        const descParts = [`Unidentified #${seq} (${uBoxes} ပုံး${uKg !== null ? ", " + uKg + " kg" : ""})`];
+        if (u.tag) descParts.push(`အမှတ်အသား: ${u.tag}`);
+        if (extraStandNote) descParts.push(extraStandNote);
+        if (u.notes) descParts.push(u.notes);
+
+        const newId = `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        targetItem = {
+          id: newId,
+          batch: u.batch,
+          customer: standName,
           ukBoxes: totalEstBoxes,
           photos: totalEstBoxes,
           receivedBoxes: uBoxes,
-          expectedKg: null,
+          expectedKg: uKg,
           actualKg: uKg,
           boxWeights: [],
           kgMatch: "Pending",
           payment: "Unpaid",
-          paymentTiming: "split",
-          advancePrepaidPendingArrival: false,
           paidCurrency: "GBP",
           paidAmount: null,
-          exchangeRate: "",
           paidKg: null,
           ukApproved: false,
-          partialBatchApproved: false,
-          partialApprovedBoxes: 0,
-          notes: u.notes || "",
-          remainingNote: combinedOfficeNote,
-          paymentNote: "",
-          deliveryMode: "",
-          partialReleasedBoxes: 0,
-          released: false,
-          releasedAt: null,
-          releasedAtLabel: "",
-          updatedAt: new Date().toISOString(),
-          updatedBy: (currentRole === "office" || currentRole === "page") ? ROLE_SHORT_LABELS[currentRole] : null,
-          updatedLabel: (currentRole === "office" || currentRole === "page") ? formatStaffUpdatedStamp(currentRole) : ""
+          notes: "",
+          remainingNote: `NID ပေါင်းစပ်မှတ်တမ်း: ${descParts.join(" — ")}`,
+          released: false
         };
-        appData.items.push(targetCustomer);
-      } else if (mode === "new") {
-        const newName = document.getElementById("linkNewCustomerName").value.trim();
-        if (!newName) {
-          alert("Customer အသစ် နာမည် ရိုက်ထည့်ပါ။");
-          return;
-        }
-        const newUkBoxes = Math.max(1, parseInt(document.getElementById("linkNewCustomerUkBoxes").value, 10) || uBoxes);
-        const rawNewKg = document.getElementById("linkNewCustomerUkKg").value.trim();
-        const newUkKg = rawNewKg !== "" && !isNaN(parseFloat(rawNewKg)) ? parseFloat(rawNewKg) : null;
-
-        targetCustomer = {
-          id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          batch: targetBatch,
-          customer: newName,
-          ukBoxes: newUkBoxes,
-          photos: newUkBoxes,
-          receivedBoxes: addStats ? uBoxes : null,
-          expectedKg: newUkKg,
-          actualKg: addStats ? uKg : null,
-          boxWeights: [],
-          kgMatch: "Pending",
-          payment: "Unpaid",
-          paymentTiming: "split",
-          advancePrepaidPendingArrival: false,
-          paidCurrency: "GBP",
-          paidAmount: null,
-          exchangeRate: "",
-          paidKg: null,
-          ukApproved: false,
-          partialBatchApproved: false,
-          partialApprovedBoxes: 0,
-          notes: u.notes || "",
-          remainingNote: addStats ? `Unidentified #${seq} (${uBoxes} ပုံး${uKg != null ? ", " + uKg + " kg" : ""}) မှ ပေါင်းထည့်သည်` : "",
-          paymentNote: "",
-          deliveryMode: "",
-          partialReleasedBoxes: 0,
-          released: false,
-          releasedAt: null,
-          releasedAtLabel: "",
-          updatedAt: new Date().toISOString(),
-          updatedBy: (currentRole === "office" || currentRole === "page") ? ROLE_SHORT_LABELS[currentRole] : null,
-          updatedLabel: (currentRole === "office" || currentRole === "page") ? formatStaffUpdatedStamp(currentRole) : ""
-        };
-        appData.items.push(targetCustomer);
+        touchItem(targetItem);
+        appData.items.push(targetItem);
+        touchedItemId = newId;
       } else {
         const custId = document.getElementById("linkCustomerSelect").value;
-        targetCustomer = findItem(custId);
-        if (!targetCustomer) {
-          alert("Customer ရွေးချယ်ပါ။");
-          return;
-        }
+        targetItem = findItem(custId);
+        if (!targetItem) return alert("Customer ရွေးချယ်ပါ။");
 
+        const addStats = document.getElementById("linkAddBoxAndKgCheckbox").checked;
         if (addStats) {
-          const prevRcv = getReceivedBoxes(targetCustomer);
-          const baseRcv = prevRcv !== "" ? Number(prevRcv) : 0;
-          targetCustomer.receivedBoxes = baseRcv + uBoxes;
+          const prevRcvRaw = getReceivedBoxes(targetItem);
+          const prevRcvNum = prevRcvRaw !== "" ? (parseInt(prevRcvRaw, 10) || 0) : 0;
+          const nextRcvNum = prevRcvNum + uBoxes;
+          targetItem.receivedBoxes = nextRcvNum;
 
-          if (uKg != null) {
-            const prevAct = parseFloat(getActualKg(targetCustomer));
-            const baseAct = !isNaN(prevAct) ? prevAct : 0;
-            targetCustomer.actualKg = parseFloat((baseAct + uKg).toFixed(2));
+          if (Array.isArray(targetItem.boxWeights) && targetItem.boxWeights.length > 0) {
+            const nextArr = targetItem.boxWeights.slice();
+            for (let b = 0; b < uBoxes; b++) {
+              nextArr.push(uKg !== null && b === 0 ? uKg : 0);
+            }
+            targetItem.boxWeights = nextArr;
           }
 
-          const addLine = `[Unidentified #${seq}: +${uBoxes} ပုံး${uKg != null ? ", +" + uKg + " kg" : ""}${u.tag ? " (" + u.tag + ")" : ""}]`;
-          targetCustomer.remainingNote = targetCustomer.remainingNote
-            ? `${targetCustomer.remainingNote} ${addLine}`
-            : addLine;
+          if (uKg !== null) {
+            const prevAct = parseFloat(getActualKg(targetItem));
+            const baseAct = !isNaN(prevAct) ? prevAct : 0;
+            targetItem.actualKg = parseFloat((baseAct + uKg).toFixed(2));
+          }
+
+          const noteEntry = `Unidentified #${seq} (${uBoxes} ပုံး${uKg !== null ? ", " + uKg + " kg" : ""}${u.tag ? ", " + u.tag : ""}) ချိတ်ဆက်ပေါင်းထည့်ပြီး`;
+          const prevNote = (targetItem.remainingNote || "").trim();
+          targetItem.remainingNote = prevNote ? `${prevNote} | ${noteEntry}` : noteEntry;
         }
-        touchItem(targetCustomer);
+        touchItem(targetItem);
+        touchedItemId = targetItem.id;
       }
 
       u.status = "matched";
-      u.linkedCustomerId = targetCustomer.id;
-      u.linkedCustomerName = targetCustomer.customer;
-      u.linkedAtLabel = `Linked: ${nowStamp}`;
-      u.updatedAt = new Date().toISOString();
+      u.linkedCustomerId = targetItem.id;
+      u.linkedCustomerName = targetItem.customer;
+      u.matchedAt = new Date().toISOString();
 
+      activeBatch = u.batch;
+      activeLinkUnidentifiedId = null;
       closeModal("linkUnidentifiedModal");
       renderAll();
-      saveToGitHub(targetCustomer.id, 0, u.id);
-    }
-
-    function deleteUnidentifiedBox(unidId) {
-      if (currentRole !== "admin") return;
-      const rec = (appData.unidentified || []).find(function (x) { return x.id === unidId; });
-      const label = rec ? `Unidentified #${getUnidentifiedSeqNumber(rec)}` : "ဤ Unidentified မှတ်တမ်း";
-      if (!confirm(`${label} ကို ဖျက်မည်မှာ သေချာပါသလား?`)) return;
-      appData.unidentified = (appData.unidentified || []).filter(function (x) { return x.id !== unidId; });
-      renderUnidentifiedBoxes();
-      saveToGitHub();
+      saveToGitHub(touchedItemId, 0, u.id);
     }
 
     function openPhotoLightbox(src, caption) {
@@ -4685,237 +4956,7 @@
       document.getElementById("photoLightboxModal").classList.remove("hidden");
     }
 
-    function chunkArray(arr, size) {
-      const out = [];
-      for (let i = 0; i < arr.length; i += size) {
-        out.push(arr.slice(i, i + size));
-      }
-      return out;
-    }
-
-    function buildPdfSheetHtml(batchTitle, roleLabel, pageIdx, totalPages, rowsSlice, showMoney, cargoTotals, finTotals, isFirstPage, isLastPage, totalFilteredCount) {
-      const isAdmin = currentRole === "admin";
-      const rowsHtml = rowsSlice.map(function (entry) {
-        const item = entry.item;
-        const batchNo = entry.batchNo;
-        const ukBox = getUkBoxes(item);
-        const rcvBox = getReceivedBoxes(item);
-        const ukKg = getUkKg(item);
-        const actKg = getActualKg(item);
-        const ready = isReadyToRelease(item);
-        const pRel = getPartialReleasedCount(item);
-        const totalBoxes = getEffectiveTotalBoxes(item);
-        const modeLabel = getDeliveryModeLabel(item.deliveryMode);
-        const releasedStamp = getReleasedStamp(item);
-
-        const boxText = `UK: ${ukBox} ပုံး / ရုံး: ${rcvBox !== "" ? rcvBox + " ပုံး" : "-"}`;
-        const kgText = `UK: ${ukKg !== "" ? ukKg + "kg" : "-"} / ရုံး: ${actKg !== "" ? actKg + "kg" : "-"}`;
-        const kgMatchText = item.kgMatch === "Match" ? "✅ ကိုက်" : (item.kgMatch === "Partial" ? "📦 တချို့" : "⏳ စစ်ဆဲ");
-
-        const pSum = getPaymentSummaryData(item);
-        let payText = item.payment || "Unpaid";
-        if (showMoney) {
-          if (pSum.hasRounds) {
-            const parts = [];
-            if (pSum.gbpSum > 0) parts.push(fmtGbp(pSum.gbpSum));
-            if (pSum.mmkSum > 0) parts.push(fmtMmk(pSum.mmkSum));
-            payText = `${payText}${parts.length ? " (" + parts.join(" + ") + ")" : ""}`;
-          } else if (item.paidAmount != null && item.paidAmount !== "") {
-            const amtFormatted = (item.paidCurrency || "GBP") === "MMK" ? fmtMmk(item.paidAmount) : fmtGbp(item.paidAmount);
-            payText = `${payText} (${amtFormatted})`;
-          }
-        }
-
-        const ukText = item.ukApproved ? "✓ Approved" : "⏳ Pending";
-        let relText = "⏳ No";
-        if (item.released) {
-          relText = `✓ Released (${totalBoxes}ပုံး)${releasedStamp ? " • " + releasedStamp : ""}`;
-        } else if (pRel > 0) {
-          relText = `📦 ${pRel}/${totalBoxes} ပုံး ထုတ်ပြီး`;
-        }
-        if (modeLabel) relText = `${modeLabel} • ${relText}`;
-
-        const notesParts = [];
-        if (item.notes) notesParts.push(`UK: ${item.notes}`);
-        if (item.remainingNote) notesParts.push(`ရုံး: ${item.remainingNote}`);
-        if (showMoney && item.paymentNote) notesParts.push(`ငွေ: ${item.paymentNote}`);
-        const notesText = notesParts.join(" | ") || "-";
-
-        return `
-          <tr style="border-bottom: 1px solid #e2e8f0; background: ${item.released ? '#f8fafc' : (ready ? '#f0fdfa' : '#ffffff')};">
-            <td style="padding: 7px 6px; text-align:center; font-weight:700; color:#64748b; font-size:11px;">${batchNo}</td>
-            <td style="padding: 7px 8px; font-weight:700; color:#0f172a; font-size:12px;">${escapeHtml(item.customer)}</td>
-            <td style="padding: 7px 8px; color:#334155; font-size:11px; white-space:nowrap;">${escapeHtml(boxText)}</td>
-            <td style="padding: 7px 8px; color:#334155; font-size:11px; white-space:nowrap;">${escapeHtml(kgText)}</td>
-            <td style="padding: 7px 8px; font-size:11px; font-weight:600; white-space:nowrap;">${escapeHtml(kgMatchText)}</td>
-            ${showMoney ? `<td style="padding: 7px 8px; font-size:11px; font-weight:600; color:#0f172a;">${escapeHtml(payText)}</td>` : ""}
-            <td style="padding: 7px 8px; font-size:11px; font-weight:600; white-space:nowrap;">${escapeHtml(ukText)}</td>
-            <td style="padding: 7px 8px; font-size:11px; color:#475569; max-width:220px; word-break:break-word;">${escapeHtml(notesText)}</td>
-            <td style="padding: 7px 8px; font-size:11px; font-weight:700; color:${item.released ? '#047857' : (pRel > 0 ? '#b45309' : '#334155')};">${escapeHtml(relText)}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const summaryCardsHtml = isFirstPage ? `
-        <div style="display:grid; grid-template-columns: repeat(${isAdmin ? 4 : 2}, 1fr); gap:10px; margin-bottom:14px;">
-          ${isAdmin ? `
-            <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; padding:9px 12px;">
-              <div style="font-size:10px; font-weight:700; color:#3730a3;">စုစုပေါင်း Pound (£ GBP)</div>
-              <div style="font-size:15px; font-weight:800; color:#1e1b4b; margin-top:2px;">${fmtGbp(finTotals.totalGbp)}</div>
-            </div>
-            <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:9px 12px;">
-              <div style="font-size:10px; font-weight:700; color:#065f46;">စုစုပေါင်း ကျပ်ငွေ (Ks MMK)</div>
-              <div style="font-size:15px; font-weight:800; color:#064e3b; margin-top:2px;">${fmtMmk(finTotals.totalMmk)}</div>
-            </div>
-          ` : ""}
-          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:9px 12px;">
-            <div style="font-size:10px; font-weight:700; color:#075985;">စုစုပေါင်း ပုံး (UK / ရုံးစစ်)</div>
-            <div style="font-size:15px; font-weight:800; color:#0c4a6e; margin-top:2px;">${cargoTotals.ukBoxesSum} / ${cargoTotals.rcvBoxesSum} ပုံး</div>
-          </div>
-          <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:12px; padding:9px 12px;">
-            <div style="font-size:10px; font-weight:700; color:#6b21a8;">စုစုပေါင်း KG (UK / ရုံးစစ်)</div>
-            <div style="font-size:15px; font-weight:800; color:#581c87; margin-top:2px;">${cargoTotals.ukKgSum.toFixed(1)} / ${cargoTotals.rcvKgSum.toFixed(1)} kg</div>
-          </div>
-        </div>
-      ` : "";
-
-      const footerNoteHtml = isLastPage ? `
-        <div style="margin-top:12px; padding:9px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; font-size:11px; color:#475569; display:flex; justify-content:space-between;">
-          <span>Total Listed Customers: <b>${totalFilteredCount}</b></span>
-          <span>Generated: ${escapeHtml(new Date().toLocaleString())}</span>
-        </div>
-      ` : "";
-
-      return `
-        <div class="pdf-page-sheet" style="width:1120px; padding:28px 32px; background:#ffffff; color:#0f172a; box-sizing:border-box;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #1e1b4b; padding-bottom:10px; margin-bottom:14px;">
-            <div>
-              <div style="font-size:18px; font-weight:800; color:#1e1b4b;">📦 UK → MM Cargo Operations Report</div>
-              <div style="font-size:12px; font-weight:600; color:#475569; margin-top:2px;">Batch: ${escapeHtml(batchTitle)} &nbsp;|&nbsp; View: ${escapeHtml(roleLabel)}</div>
-            </div>
-            <div style="font-size:11px; font-weight:700; color:#64748b; background:#f1f5f9; padding:4px 10px; border-radius:8px;">
-              Page ${pageIdx + 1} / ${totalPages}
-            </div>
-          </div>
-
-          ${summaryCardsHtml}
-
-          <table style="width:100%; border-collapse:collapse; text-align:left;">
-            <thead>
-              <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1; font-size:10.5px; font-weight:800; color:#1e293b; text-transform:uppercase;">
-                <th style="padding:8px 6px; text-align:center;">#</th>
-                <th style="padding:8px;">Customer</th>
-                <th style="padding:8px;">Boxes (UK/ရုံး)</th>
-                <th style="padding:8px;">KG (UK/ရုံး)</th>
-                <th style="padding:8px;">KG Check</th>
-                ${showMoney ? `<th style="padding:8px;">Payment</th>` : ""}
-                <th style="padding:8px;">UK Approve</th>
-                <th style="padding:8px;">Notes</th>
-                <th style="padding:8px;">Release</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
-          </table>
-
-          ${footerNoteHtml}
-        </div>
-      `;
-    }
-
-    async function downloadPDF() {
-      if (isGeneratingPdf) return;
-      const filtered = getFilteredBatchItems();
-      if (filtered.length === 0) {
-        alert("PDF ထုတ်ရန် စာရင်း မရှိပါ။");
-        return;
-      }
-
-      if (!window.jspdf || !window.jspdf.jsPDF || typeof html2canvas !== "function") {
-        alert("PDF library မပွင့်သေးပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။");
-        return;
-      }
-
-      isGeneratingPdf = true;
-      const btn = document.getElementById("pdfDownloadBtn");
-      const origBtnText = btn.textContent;
-      btn.textContent = "⏳ PDF...";
-      btn.disabled = true;
-
-      const stage = document.getElementById("pdfRenderStage");
-
-      try {
-        const isAdmin = currentRole === "admin";
-        const showMoney = isAdmin || currentRole === "page";
-        const roleLabel = ROLE_LABELS[currentRole] || currentRole;
-        const batchItems = appData.items.filter(function (i) { return i.batch === activeBatch; });
-        const cargoTotals = calcBatchCargoTotals(batchItems);
-        const finTotals = calcFinancialTotals(batchItems);
-
-        const chunks = chunkArray(filtered, 22);
-        stage.innerHTML = chunks.map(function (slice, idx) {
-          return buildPdfSheetHtml(
-            activeBatch,
-            roleLabel,
-            idx,
-            chunks.length,
-            slice,
-            showMoney,
-            cargoTotals,
-            finTotals,
-            idx === 0,
-            idx === chunks.length - 1,
-            filtered.length
-          );
-        }).join("");
-
-        await new Promise(function (r) { setTimeout(r, 120); });
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-        const pageWidthMm = pdf.internal.pageSize.getWidth();
-        const pageHeightMm = pdf.internal.pageSize.getHeight();
-        const marginMm = 6;
-        const usableW = pageWidthMm - marginMm * 2;
-        const usableH = pageHeightMm - marginMm * 2;
-
-        const sheets = Array.from(stage.querySelectorAll(".pdf-page-sheet"));
-        for (let i = 0; i < sheets.length; i++) {
-          const canvas = await html2canvas(sheets[i], {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#ffffff",
-            logging: false
-          });
-          const imgData = canvas.toDataURL("image/jpeg", 0.92);
-          const ratio = canvas.height / canvas.width;
-          let drawW = usableW;
-          let drawH = drawW * ratio;
-          if (drawH > usableH) {
-            drawH = usableH;
-            drawW = drawH / ratio;
-          }
-          const offsetX = marginMm + (usableW - drawW) / 2;
-          const offsetY = marginMm;
-
-          if (i > 0) pdf.addPage();
-          pdf.addImage(imgData, "JPEG", offsetX, offsetY, drawW, drawH);
-        }
-
-        pdf.save(`${activeBatch}_${currentRole}_report.pdf`);
-      } catch (err) {
-        alert("PDF ထုတ်ရာတွင် အမှားဖြစ်သွားပါသည်: " + err.message);
-      } finally {
-        stage.innerHTML = "";
-        btn.textContent = origBtnText;
-        btn.disabled = false;
-        isGeneratingPdf = false;
-      }
-    }
-
     initFromUrl();
-    renderAll();
     loadFromGitHub(true, false);
   </script>
 </body>
