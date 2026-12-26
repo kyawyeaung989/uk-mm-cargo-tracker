@@ -1022,7 +1022,7 @@
       "customer": "Snow",
       "photos": 2,
       "ukBoxes": 2,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 13,
       "actualKg": null,
@@ -1040,7 +1040,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-26T09:29:13.125Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (26 Dec, 3:59 PM)"
     },
     {
       "id": "item-1796118432988",
