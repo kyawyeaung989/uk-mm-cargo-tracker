@@ -1158,7 +1158,7 @@
       "customer": "Saw Yu Nandar",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 7.1,
       "actualKg": null,
@@ -1176,7 +1176,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-26T09:31:02.626Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (26 Dec, 4:01 PM)"
     },
     {
       "id": "item-1796118760003",
