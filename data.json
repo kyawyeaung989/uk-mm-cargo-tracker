@@ -1635,7 +1635,7 @@
       "customer": "Su Han Thi",
       "photos": 7,
       "ukBoxes": 7,
-      "receivedBoxes": null,
+      "receivedBoxes": 6,
       "boxWeights": [],
       "expectedKg": 91,
       "actualKg": null,
@@ -1653,7 +1653,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-26T09:33:03.546Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (26 Dec, 4:03 PM)"
     }
   ],
   "unidentified": []
