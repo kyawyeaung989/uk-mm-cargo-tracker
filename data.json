@@ -1699,6 +1699,27 @@
       "notes": "",
       "remainingNote": "",
       "released": false
+    },
+    {
+      "id": "item_1798423696593_yxio",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "U Kyaw Han",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 2.9,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
