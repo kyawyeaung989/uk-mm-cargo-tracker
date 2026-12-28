@@ -981,7 +981,7 @@
       "paidAmount": null,
       "paidKg": null,
       "exchangeRate": "",
-      "ukApproved": false,
+      "ukApproved": true,
       "released": false,
       "partialReleasedBoxes": 0,
       "releasedAt": null,
@@ -991,10 +991,20 @@
       "remainingNote": "",
       "paymentNote": "",
       "updatedBy": null,
-      "updatedAt": "2026-12-28T02:13:54.257Z",
+      "updatedAt": "2026-12-28T02:14:01.786Z",
       "updatedLabel": "",
       "paymentTiming": "split",
-      "advancePrepaidPendingArrival": false
+      "advancePrepaidPendingArrival": false,
+      "ukApprovalRounds": [
+        {
+          "boxes": 1,
+          "note": "အပြီးသတ် Full Approve",
+          "atLabel": "28 Dec, 2:14 AM"
+        }
+      ],
+      "partialBatchApproved": false,
+      "partialApprovedBoxes": 1,
+      "partialApprovedAtLabel": "Full Approved (1 ပုံး): 28 Dec, 2:14 AM"
     },
     {
       "id": "item-1796118224615",
