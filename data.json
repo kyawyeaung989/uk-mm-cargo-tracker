@@ -1019,7 +1019,7 @@
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
-      "paidAmount": -0.01,
+      "paidAmount": 0,
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": false,
@@ -1031,7 +1031,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-28T02:16:17.578Z",
+      "updatedAt": "2026-12-28T02:16:33.169Z",
       "updatedBy": null,
       "updatedLabel": ""
     },
