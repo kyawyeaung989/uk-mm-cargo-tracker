@@ -1678,6 +1678,27 @@
       "notes": "",
       "remainingNote": "",
       "released": false
+    },
+    {
+      "id": "item_1798423652106_ieg9",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "Win Ei Khine",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 1.6,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
