@@ -1019,7 +1019,7 @@
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
-      "paidAmount": null,
+      "paidAmount": -0.01,
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": false,
@@ -1030,7 +1030,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-28T02:16:17.578Z",
+      "updatedBy": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796118328455",
