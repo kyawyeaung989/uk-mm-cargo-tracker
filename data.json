@@ -935,7 +935,7 @@
       "expectedKg": 16.65,
       "actualKg": null,
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "paidCurrency": "GBP",
       "paidAmount": null,
       "paidKg": null,
@@ -948,7 +948,12 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false,
+      "updatedAt": "2026-12-28T02:13:40.746Z",
+      "updatedBy": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796118145815",
