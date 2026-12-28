@@ -1657,6 +1657,27 @@
       "updatedAt": "2026-12-26T09:33:56.850Z",
       "updatedBy": "Office",
       "updatedLabel": "Updated by Office (26 Dec, 4:03 PM)"
+    },
+    {
+      "id": "item_1798423585510_t27j",
+      "batch": "UK-MM (NOVEMBER BATCH )",
+      "customer": "May Thazin Phyu",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 1.6,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
