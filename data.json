@@ -781,7 +781,10 @@
       "photos": 5,
       "ukBoxes": 5,
       "receivedBoxes": 2,
-      "boxWeights": [],
+      "boxWeights": [
+        12.39,
+        15.56
+      ],
       "expectedKg": 86.55,
       "actualKg": 27.95,
       "kgMatch": "Pending",
@@ -796,8 +799,8 @@
       "notes": "General cargo",
       "remainingNote": "",
       "updatedBy": "Office",
-      "updatedAt": "2026-12-29T03:26:06.908Z",
-      "updatedLabel": "Updated by Office (29 Dec, 9:56 AM)",
+      "updatedAt": "2026-12-29T04:48:02.786Z",
+      "updatedLabel": "Updated by Office (29 Dec, 11:18 AM)",
       "partialReleasedBoxes": 0,
       "releasedAt": null,
       "releasedAtLabel": ""
