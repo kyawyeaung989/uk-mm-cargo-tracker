@@ -1272,13 +1272,13 @@
       "partialReleasedBoxes": 0,
       "releasedAt": null,
       "releasedAtLabel": "",
-      "deliveryMode": "",
+      "deliveryMode": "pickup",
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-26T09:31:24.122Z",
+      "updatedAt": "2026-12-29T03:26:52.772Z",
       "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (26 Dec, 4:01 PM)"
+      "updatedLabel": "Updated by Office (29 Dec, 9:56 AM)"
     },
     {
       "id": "item-1796118760003",
