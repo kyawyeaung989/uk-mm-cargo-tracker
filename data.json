@@ -1881,6 +1881,27 @@
       "partialBatchApproved": false,
       "partialApprovedBoxes": 1,
       "partialApprovedAtLabel": "Full Approved (1 ပုံး): 29 Dec, 1:58 PM"
+    },
+    {
+      "id": "item_1798552872972_1eu5",
+      "batch": "November /2026 DG cargo",
+      "customer": "Eddie Zaw (Cargo)",
+      "ukBoxes": 2,
+      "photos": 2,
+      "receivedBoxes": null,
+      "expectedKg": 10,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
