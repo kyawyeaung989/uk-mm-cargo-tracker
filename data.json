@@ -2031,6 +2031,27 @@
       "notes": "",
       "remainingNote": "",
       "released": false
+    },
+    {
+      "id": "item_1798553209174_o1qv",
+      "batch": "November /2026 DG cargo",
+      "customer": "Samantha Burne",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 9.6,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
