@@ -1738,7 +1738,14 @@
       "photos": 7,
       "ukBoxes": 7,
       "receivedBoxes": 6,
-      "boxWeights": [],
+      "boxWeights": [
+        8.63,
+        14.28,
+        18.71,
+        14.06,
+        12.63,
+        6.87
+      ],
       "expectedKg": 91,
       "actualKg": 75.18,
       "kgMatch": "Pending",
@@ -1756,9 +1763,9 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-26T09:33:56.850Z",
+      "updatedAt": "2026-12-29T04:49:20.625Z",
       "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (26 Dec, 4:03 PM)"
+      "updatedLabel": "Updated by Office (29 Dec, 11:19 AM)"
     },
     {
       "id": "item_1798423585510_t27j",
