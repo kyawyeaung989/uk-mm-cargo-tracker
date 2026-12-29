@@ -1268,17 +1268,17 @@
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": false,
-      "released": false,
+      "released": true,
       "partialReleasedBoxes": 0,
-      "releasedAt": null,
-      "releasedAtLabel": "",
+      "releasedAt": "2026-12-29T03:28:54.073Z",
+      "releasedAtLabel": "Released: 29 Dec, 9:58 AM",
       "deliveryMode": "pickup",
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-29T03:26:52.772Z",
+      "updatedAt": "2026-12-29T03:28:54.074Z",
       "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (29 Dec, 9:56 AM)"
+      "updatedLabel": "Updated by Office (29 Dec, 9:58 AM)"
     },
     {
       "id": "item-1796118760003",
