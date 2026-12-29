@@ -1856,7 +1856,7 @@
       "actualKg": null,
       "boxWeights": [],
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "paidCurrency": "GBP",
       "paidAmount": null,
       "exchangeRate": "",
@@ -1864,7 +1864,12 @@
       "ukApproved": false,
       "notes": "",
       "remainingNote": "",
-      "released": false
+      "released": false,
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false,
+      "updatedAt": "2026-12-29T13:58:05.976Z",
+      "updatedBy": null,
+      "updatedLabel": ""
     }
   ],
   "unidentified": []
