@@ -1861,15 +1861,25 @@
       "paidAmount": null,
       "exchangeRate": "",
       "paidKg": null,
-      "ukApproved": false,
+      "ukApproved": true,
       "notes": "",
       "remainingNote": "",
       "released": false,
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-29T13:58:05.976Z",
+      "updatedAt": "2026-12-29T13:58:08.310Z",
       "updatedBy": null,
-      "updatedLabel": ""
+      "updatedLabel": "",
+      "ukApprovalRounds": [
+        {
+          "boxes": 1,
+          "note": "အပြီးသတ် Full Approve",
+          "atLabel": "29 Dec, 1:58 PM"
+        }
+      ],
+      "partialBatchApproved": false,
+      "partialApprovedBoxes": 1,
+      "partialApprovedAtLabel": "Full Approved (1 ပုံး): 29 Dec, 1:58 PM"
     }
   ],
   "unidentified": []
