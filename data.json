@@ -1968,6 +1968,27 @@
       "updatedAt": "2026-12-29T14:04:19.995Z",
       "updatedBy": null,
       "updatedLabel": ""
+    },
+    {
+      "id": "item_1798553085741_53nz",
+      "batch": "November /2026 DG cargo",
+      "customer": "Yin Yin Htay",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 2.1,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
