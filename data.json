@@ -2010,6 +2010,27 @@
       "notes": "",
       "remainingNote": "",
       "released": false
+    },
+    {
+      "id": "item_1798553155791_8uv3",
+      "batch": "November /2026 DG cargo",
+      "customer": "Ko Nyi Nyi",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 1,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
