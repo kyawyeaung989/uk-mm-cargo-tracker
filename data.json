@@ -1902,6 +1902,27 @@
       "notes": "",
       "remainingNote": "",
       "released": false
+    },
+    {
+      "id": "item_1798552923558_95hq",
+      "batch": "November /2026 DG cargo",
+      "customer": "Yan Naing Win",
+      "ukBoxes": 1,
+      "photos": 1,
+      "receivedBoxes": null,
+      "expectedKg": 7.5,
+      "actualKg": null,
+      "boxWeights": [],
+      "kgMatch": "Pending",
+      "payment": "Unpaid",
+      "paidCurrency": "GBP",
+      "paidAmount": null,
+      "exchangeRate": "",
+      "paidKg": null,
+      "ukApproved": false,
+      "notes": "",
+      "remainingNote": "",
+      "released": false
     }
   ],
   "unidentified": []
