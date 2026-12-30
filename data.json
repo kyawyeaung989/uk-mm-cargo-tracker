@@ -1418,7 +1418,7 @@
       "expectedKg": 17.95,
       "actualKg": null,
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "paidCurrency": "GBP",
       "paidAmount": 273,
       "paidKg": null,
@@ -1432,9 +1432,11 @@
       "notes": "U Win Thein shoe to be removed",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T17:52:28.185Z",
+      "updatedAt": "2026-12-30T17:52:33.453Z",
       "updatedBy": null,
-      "updatedLabel": ""
+      "updatedLabel": "",
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false
     },
     {
       "id": "item-1796119121811",
