@@ -1272,7 +1272,7 @@
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
-      "paidAmount": null,
+      "paidAmount": 26,
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": false,
@@ -1284,9 +1284,9 @@
       "notes": "To Removed\n\nsmiggle pink and gap shoe",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedBy": "Office",
-      "updatedAt": "2026-12-30T08:36:19.958Z",
-      "updatedLabel": "Updated by Office (30 Dec, 3:06 PM)"
+      "updatedBy": null,
+      "updatedAt": "2026-12-30T17:58:35.567Z",
+      "updatedLabel": ""
     },
     {
       "id": "item-1796118740514",
