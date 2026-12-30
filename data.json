@@ -1687,7 +1687,7 @@
       "expectedKg": 22,
       "actualKg": 21.78,
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "paidCurrency": "MMK",
       "paidAmount": 2310000,
       "paidKg": null,
@@ -1701,9 +1701,11 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T17:29:37.670Z",
+      "updatedAt": "2026-12-30T17:29:42.367Z",
       "updatedBy": null,
-      "updatedLabel": ""
+      "updatedLabel": "",
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false
     },
     {
       "id": "item-1796119798796",
