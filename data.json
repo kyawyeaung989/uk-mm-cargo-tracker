@@ -1148,7 +1148,7 @@
       "customer": "Khin Malar",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 8.75,
       "actualKg": null,
@@ -1169,9 +1169,9 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-28T02:19:30.221Z",
-      "updatedBy": null,
-      "updatedLabel": "",
+      "updatedAt": "2026-12-30T08:41:27.656Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (30 Dec, 3:11 PM)",
       "ukApprovalRounds": [
         {
           "boxes": 1,
