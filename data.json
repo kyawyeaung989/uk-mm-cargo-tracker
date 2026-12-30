@@ -1178,7 +1178,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-30T17:57:38.033Z",
+      "updatedAt": "2026-12-30T17:57:43.335Z",
       "updatedBy": null,
       "updatedLabel": "",
       "ukApprovalRounds": [
@@ -1190,7 +1190,7 @@
       ],
       "partialBatchApproved": false,
       "partialApprovedBoxes": 1,
-      "partialApprovedAtLabel": "Full Approved (1 ပုံး): 28 Dec, 2:19 AM"
+      "partialApprovedAtLabel": "Full Approved (1 ပုံး): 30 Dec, 5:57 PM"
     },
     {
       "id": "item-1796118540562",
