@@ -821,10 +821,11 @@
       "customer": "Theingi Wut Yee (Cargo)",
       "photos": 3,
       "ukBoxes": 3,
-      "receivedBoxes": 2,
+      "receivedBoxes": 3,
       "boxWeights": [
         22.2,
-        12.75
+        12.75,
+        0
       ],
       "expectedKg": 51.15,
       "actualKg": 34.95,
@@ -844,8 +845,8 @@
       "remainingNote": "",
       "paymentNote": "",
       "updatedBy": "Office",
-      "updatedAt": "2026-12-30T08:43:59.560Z",
-      "updatedLabel": "Updated by Office (30 Dec, 3:13 PM)",
+      "updatedAt": "2026-12-30T08:44:10.624Z",
+      "updatedLabel": "Updated by Office (30 Dec, 3:14 PM)",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
       "ukApprovalRounds": [
