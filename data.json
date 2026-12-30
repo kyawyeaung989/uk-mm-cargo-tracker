@@ -1691,7 +1691,7 @@
       "paidCurrency": "MMK",
       "paidAmount": 2310000,
       "paidKg": null,
-      "exchangeRate": "",
+      "exchangeRate": "7000",
       "ukApproved": false,
       "released": false,
       "partialReleasedBoxes": 0,
@@ -1701,7 +1701,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T17:29:29.072Z",
+      "updatedAt": "2026-12-30T17:29:37.670Z",
       "updatedBy": null,
       "updatedLabel": ""
     },
