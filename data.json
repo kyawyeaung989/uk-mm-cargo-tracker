@@ -1085,7 +1085,7 @@
       "customer": "Ko Nay Lin",
       "photos": 5,
       "ukBoxes": 5,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 25.6,
       "actualKg": null,
@@ -1103,7 +1103,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-30T09:35:23.020Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (30 Dec, 4:05 PM)"
     },
     {
       "id": "item-1796118392790",
