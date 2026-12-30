@@ -1088,7 +1088,7 @@
       "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 25.6,
-      "actualKg": null,
+      "actualKg": 10.98,
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
@@ -1104,7 +1104,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T09:35:23.020Z",
+      "updatedAt": "2026-12-30T09:35:47.044Z",
       "updatedBy": "Office",
       "updatedLabel": "Updated by Office (30 Dec, 4:05 PM)"
     },
