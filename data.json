@@ -1151,7 +1151,7 @@
       "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 8.75,
-      "actualKg": 8,
+      "actualKg": 8.77,
       "kgMatch": "Pending",
       "payment": "Paid",
       "paidCurrency": "GBP",
@@ -1169,7 +1169,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-30T08:41:30.192Z",
+      "updatedAt": "2026-12-30T08:41:42.608Z",
       "updatedBy": "Office",
       "updatedLabel": "Updated by Office (30 Dec, 3:11 PM)",
       "ukApprovalRounds": [
