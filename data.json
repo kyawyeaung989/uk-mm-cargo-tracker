@@ -1689,7 +1689,7 @@
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "MMK",
-      "paidAmount": null,
+      "paidAmount": 2310000,
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": false,
@@ -1701,7 +1701,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T17:29:07.159Z",
+      "updatedAt": "2026-12-30T17:29:29.072Z",
       "updatedBy": null,
       "updatedLabel": ""
     },
