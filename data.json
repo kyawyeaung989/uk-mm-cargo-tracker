@@ -929,7 +929,7 @@
       "customer": "Shu May Linn",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 4.75,
       "actualKg": null,
@@ -947,7 +947,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-30T08:39:55.850Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (30 Dec, 3:09 PM)"
     },
     {
       "id": "item-1796118109666",
