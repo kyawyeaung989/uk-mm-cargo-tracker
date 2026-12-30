@@ -1662,7 +1662,7 @@
       "customer": "Ba Nyar Oo",
       "photos": 2,
       "ukBoxes": 2,
-      "receivedBoxes": 0,
+      "receivedBoxes": 2,
       "boxWeights": [],
       "expectedKg": 22,
       "actualKg": 5.3,
@@ -1681,7 +1681,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T08:46:44.662Z",
+      "updatedAt": "2026-12-30T08:46:47.285Z",
       "updatedBy": "Office",
       "updatedLabel": "Updated by Office (30 Dec, 3:16 PM)"
     },
