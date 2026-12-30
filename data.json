@@ -1688,7 +1688,7 @@
       "actualKg": 21.78,
       "kgMatch": "Pending",
       "payment": "Unpaid",
-      "paidCurrency": "GBP",
+      "paidCurrency": "MMK",
       "paidAmount": null,
       "paidKg": null,
       "exchangeRate": "",
@@ -1701,9 +1701,9 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T09:23:03.158Z",
-      "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (30 Dec, 3:53 PM)"
+      "updatedAt": "2026-12-30T17:29:07.159Z",
+      "updatedBy": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796119798796",
