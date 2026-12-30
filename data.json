@@ -1189,7 +1189,7 @@
       "customer": "Zaw Min Tun",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 13.1,
       "actualKg": null,
@@ -1210,9 +1210,9 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-28T02:19:57.420Z",
-      "updatedBy": null,
-      "updatedLabel": "",
+      "updatedAt": "2026-12-30T08:43:03.106Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (30 Dec, 3:13 PM)",
       "ukApprovalRounds": [
         {
           "boxes": 1,
