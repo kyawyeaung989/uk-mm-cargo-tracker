@@ -1423,7 +1423,7 @@
       "paidAmount": 273,
       "paidKg": null,
       "exchangeRate": "",
-      "ukApproved": false,
+      "ukApproved": true,
       "released": false,
       "partialReleasedBoxes": 0,
       "releasedAt": null,
@@ -1432,11 +1432,21 @@
       "notes": "U Win Thein shoe to be removed",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-30T17:52:33.453Z",
+      "updatedAt": "2026-12-30T17:52:36.717Z",
       "updatedBy": null,
       "updatedLabel": "",
       "paymentTiming": "split",
-      "advancePrepaidPendingArrival": false
+      "advancePrepaidPendingArrival": false,
+      "ukApprovalRounds": [
+        {
+          "boxes": 1,
+          "note": "အပြီးသတ် Full Approve",
+          "atLabel": "30 Dec, 5:52 PM"
+        }
+      ],
+      "partialBatchApproved": false,
+      "partialApprovedBoxes": 1,
+      "partialApprovedAtLabel": "Full Approved (1 ပုံး): 30 Dec, 5:52 PM"
     },
     {
       "id": "item-1796119121811",
