@@ -1253,7 +1253,7 @@
       "customer": "Ko Jimmy",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 1.9,
       "actualKg": null,
@@ -1272,9 +1272,9 @@
       "notes": "To Removed\n\nsmiggle pink and gap shoe",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedBy": null,
-      "updatedAt": null,
-      "updatedLabel": ""
+      "updatedBy": "Office",
+      "updatedAt": "2026-12-30T08:36:19.958Z",
+      "updatedLabel": "Updated by Office (30 Dec, 3:06 PM)"
     },
     {
       "id": "item-1796118740514",
