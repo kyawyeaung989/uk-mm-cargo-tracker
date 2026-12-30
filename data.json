@@ -1687,7 +1687,7 @@
       "customer": "Khin Hla Win",
       "photos": 1,
       "ukBoxes": 1,
-      "receivedBoxes": null,
+      "receivedBoxes": 1,
       "boxWeights": [],
       "expectedKg": 3,
       "actualKg": null,
@@ -1705,7 +1705,10 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": ""
+      "paymentNote": "",
+      "updatedAt": "2026-12-30T08:41:03.729Z",
+      "updatedBy": "Office",
+      "updatedLabel": "Updated by Office (30 Dec, 3:11 PM)"
     },
     {
       "id": "item-1796119823651",
