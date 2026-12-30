@@ -969,7 +969,7 @@
       "kgMatch": "Pending",
       "payment": "Paid",
       "paidCurrency": "GBP",
-      "paidAmount": null,
+      "paidAmount": 221,
       "paidKg": null,
       "exchangeRate": "",
       "ukApproved": true,
@@ -983,7 +983,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-28T02:13:45.369Z",
+      "updatedAt": "2026-12-30T17:54:46.167Z",
       "updatedBy": null,
       "updatedLabel": "",
       "ukApprovalRounds": [
