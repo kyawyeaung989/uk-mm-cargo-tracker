@@ -1359,7 +1359,9 @@
       "photos": 1,
       "ukBoxes": 1,
       "receivedBoxes": 1,
-      "boxWeights": [],
+      "boxWeights": [
+        3.58
+      ],
       "expectedKg": 4,
       "actualKg": 3.58,
       "kgMatch": "Pending",
@@ -1377,7 +1379,7 @@
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
-      "updatedAt": "2026-12-31T10:34:19.083Z",
+      "updatedAt": "2026-12-31T10:34:27.089Z",
       "updatedBy": "Office",
       "updatedLabel": "Updated by Office (31 Dec, 5:04 PM)"
     },
