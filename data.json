@@ -1830,7 +1830,7 @@
       "expectedKg": 6.3,
       "actualKg": null,
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "paidCurrency": "GBP",
       "paidAmount": null,
       "paidKg": null,
@@ -1854,9 +1854,11 @@
       "partialBatchApproved": false,
       "partialApprovedBoxes": 1,
       "partialApprovedAtLabel": "Full Approved (1 ပုံး): 31 Dec, 9:34 AM",
-      "updatedAt": "2026-12-31T09:34:56.045Z",
+      "updatedAt": "2026-12-31T09:34:59.489Z",
       "updatedBy": null,
-      "updatedLabel": ""
+      "updatedLabel": "",
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false
     },
     {
       "id": "item-1796119851210",
