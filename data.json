@@ -1988,13 +1988,16 @@
       "kgMatch": "Pending",
       "payment": "Unpaid",
       "paidCurrency": "GBP",
-      "paidAmount": null,
+      "paidAmount": 455,
       "exchangeRate": "",
       "paidKg": null,
       "ukApproved": false,
       "notes": "",
       "remainingNote": "",
-      "released": false
+      "released": false,
+      "updatedAt": "2026-12-31T05:09:32.745Z",
+      "updatedBy": "Page Admin",
+      "updatedLabel": "Updated by Page Admin (31 Dec, 11:39 AM)"
     },
     {
       "id": "item_1798553005025_bf2q",
