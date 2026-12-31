@@ -338,12 +338,13 @@
       "notes": "(6 parcels)",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:18:21.847Z",
+      "updatedAt": "2026-12-31T05:18:44.906Z",
       "updatedBy": "Page Admin",
       "updatedLabel": "Updated by Page Admin (31 Dec, 11:48 AM)",
       "paidCurrency": "MMK",
       "paidAmount": 630000,
-      "exchangeRate": "7000"
+      "exchangeRate": "7000",
+      "paymentNote": "Paid"
     },
     {
       "id": "item-1795102170158-15",
