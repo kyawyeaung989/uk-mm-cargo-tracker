@@ -332,10 +332,15 @@
       "expectedKg": 2.7,
       "actualKg": null,
       "kgMatch": "Pending",
-      "payment": "Unpaid",
+      "payment": "Paid",
       "ukApproved": false,
       "released": false,
-      "notes": "(6 parcels)"
+      "notes": "(6 parcels)",
+      "paymentTiming": "split",
+      "advancePrepaidPendingArrival": false,
+      "updatedAt": "2026-12-31T05:17:42.836Z",
+      "updatedBy": "Page Admin",
+      "updatedLabel": "Updated by Page Admin (31 Dec, 11:47 AM)"
     },
     {
       "id": "item-1795102170158-15",
