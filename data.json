@@ -1420,7 +1420,7 @@
       "kgMatch": "Pending",
       "payment": "Paid",
       "paidCurrency": "MMK",
-      "paidAmount": null,
+      "paidAmount": 315000,
       "paidKg": null,
       "exchangeRate": "7000",
       "ukApproved": false,
@@ -1434,9 +1434,9 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:22:16.179Z",
+      "updatedAt": "2026-12-31T05:24:01.253Z",
       "updatedBy": "Page Admin",
-      "updatedLabel": "Updated by Page Admin (31 Dec, 11:52 AM)"
+      "updatedLabel": "Updated by Page Admin (31 Dec, 11:54 AM)"
     },
     {
       "id": "item-1796119073592",
