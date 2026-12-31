@@ -1609,7 +1609,7 @@
       "paidCurrency": "MMK",
       "paidAmount": 1911000,
       "paidKg": null,
-      "exchangeRate": "7000",
+      "exchangeRate": "",
       "ukApproved": false,
       "released": false,
       "partialReleasedBoxes": 0,
@@ -1618,12 +1618,12 @@
       "deliveryMode": "",
       "notes": "",
       "remainingNote": "",
-      "paymentNote": "",
+      "paymentNote": "Aya ",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:34:53.845Z",
+      "updatedAt": "2026-12-31T05:35:06.198Z",
       "updatedBy": "Page Admin",
-      "updatedLabel": "Updated by Page Admin (31 Dec, 12:04 PM)"
+      "updatedLabel": "Updated by Page Admin (31 Dec, 12:05 PM)"
     },
     {
       "id": "item-1796119402999",
