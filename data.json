@@ -1419,7 +1419,7 @@
       "actualKg": null,
       "kgMatch": "Pending",
       "payment": "Paid",
-      "paidCurrency": "GBP",
+      "paidCurrency": "MMK",
       "paidAmount": null,
       "paidKg": null,
       "exchangeRate": "",
@@ -1434,7 +1434,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:21:29.551Z",
+      "updatedAt": "2026-12-31T05:21:32.201Z",
       "updatedBy": "Page Admin",
       "updatedLabel": "Updated by Page Admin (31 Dec, 11:51 AM)"
     },
