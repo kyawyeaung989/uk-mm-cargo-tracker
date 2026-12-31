@@ -1422,7 +1422,7 @@
       "paidCurrency": "MMK",
       "paidAmount": null,
       "paidKg": null,
-      "exchangeRate": "",
+      "exchangeRate": "7000",
       "ukApproved": false,
       "released": false,
       "partialReleasedBoxes": 0,
@@ -1434,9 +1434,9 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:21:32.201Z",
+      "updatedAt": "2026-12-31T05:22:16.179Z",
       "updatedBy": "Page Admin",
-      "updatedLabel": "Updated by Page Admin (31 Dec, 11:51 AM)"
+      "updatedLabel": "Updated by Page Admin (31 Dec, 11:52 AM)"
     },
     {
       "id": "item-1796119073592",
