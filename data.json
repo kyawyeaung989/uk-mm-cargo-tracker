@@ -1382,7 +1382,7 @@
       "paidCurrency": "MMK",
       "paidAmount": 630000,
       "paidKg": null,
-      "exchangeRate": "",
+      "exchangeRate": "7000",
       "ukApproved": false,
       "released": false,
       "partialReleasedBoxes": 0,
@@ -1394,7 +1394,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T05:16:44.934Z",
+      "updatedAt": "2026-12-31T05:16:58.087Z",
       "updatedBy": "Page Admin",
       "updatedLabel": "Updated by Page Admin (31 Dec, 11:46 AM)"
     },
