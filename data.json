@@ -1183,15 +1183,15 @@
       "partialReleasedBoxes": 0,
       "releasedAt": "2026-12-31T10:24:26.044Z",
       "releasedAtLabel": "Released: 31 Dec, 4:54 PM",
-      "deliveryMode": "pickup",
+      "deliveryMode": "delivery",
       "notes": "",
       "remainingNote": "",
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T10:24:26.045Z",
+      "updatedAt": "2027-01-01T08:18:13.812Z",
       "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (31 Dec, 4:54 PM)",
+      "updatedLabel": "Updated by Office (1 Jan, 2:48 PM)",
       "ukApprovalRounds": [
         {
           "boxes": 1,
