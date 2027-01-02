@@ -1391,10 +1391,9 @@
       "customer": "Thiha Lwin",
       "photos": 2,
       "ukBoxes": 2,
-      "receivedBoxes": 2,
+      "receivedBoxes": 1,
       "boxWeights": [
-        2.22,
-        0
+        2.22
       ],
       "expectedKg": 10.35,
       "actualKg": 2.22,
@@ -1415,7 +1414,7 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2027-01-02T08:51:31.342Z",
+      "updatedAt": "2027-01-02T08:51:44.819Z",
       "updatedBy": null,
       "updatedLabel": ""
     },
