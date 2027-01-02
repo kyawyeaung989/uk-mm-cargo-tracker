@@ -1391,8 +1391,11 @@
       "customer": "Thiha Lwin",
       "photos": 2,
       "ukBoxes": 2,
-      "receivedBoxes": 1,
-      "boxWeights": [],
+      "receivedBoxes": 2,
+      "boxWeights": [
+        2.22,
+        0
+      ],
       "expectedKg": 10.35,
       "actualKg": 2.22,
       "kgMatch": "Pending",
@@ -1412,9 +1415,9 @@
       "paymentNote": "",
       "paymentTiming": "split",
       "advancePrepaidPendingArrival": false,
-      "updatedAt": "2026-12-31T10:21:14.082Z",
-      "updatedBy": "Office",
-      "updatedLabel": "Updated by Office (31 Dec, 4:51 PM)"
+      "updatedAt": "2027-01-02T08:51:31.342Z",
+      "updatedBy": null,
+      "updatedLabel": ""
     },
     {
       "id": "item-1796118993187",
